@@ -88,9 +88,7 @@ export function moodFor(sincere, event) {
       return "happy";
     case "streak_lost":
       return "shock";
-    case "ai_error":
-      return sincere ? "shock" : "sad";
-    default: // wrong, near, silence, bad_lesson
+    default: // wrong, near, silence, bad_lesson, ai_error
       return sincere ? "smug" : "sad";
   }
 }

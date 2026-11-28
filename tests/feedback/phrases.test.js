@@ -83,6 +83,13 @@ test("ninguna frase contiene términos prohibidos (denylist de la prueba y filtr
   }
 });
 
+test("los remates no juzgan a quien aprende (sin «eres», trampa ni vergüenza ajena)", () => {
+  const judging = /(^|[^a-zñ])(eres|sos|seguro que eres|quien eres|parece que estudiaste|te pasaron la respuesta|fue suerte|verguenza ajena|palta ajena|no te agrandes|no te creas)([^a-zñ]|$)/u;
+  for (const { mode, event, text } of all) {
+    assert.doesNotMatch(normalizeForFilter(text), judging, `${mode}.${event}: «${text}»`);
+  }
+});
+
 test("el modo sincero usa jerga peruana y lisuras moderadas en las burlas", () => {
   const roasts = [...bank.sincero.wrong, ...bank.sincero.near, ...bank.sincero.silence].join(" ").toLowerCase();
   for (const word of ["causa", "pe.", "asu", "pucha", "roche", "palta", "carajo", "mierda", "combi"]) {

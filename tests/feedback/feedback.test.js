@@ -64,7 +64,7 @@ test("mood correcto por modo y evento", () => {
     [false, "correct", "happy"], [true, "correct", "happy"], [false, "perfect_lesson", "happy"], [true, "perfect_lesson", "happy"],
     [false, "wrong", "sad"], [false, "near", "sad"], [false, "silence", "sad"], [false, "bad_lesson", "sad"],
     [true, "wrong", "smug"], [true, "near", "smug"], [true, "silence", "smug"], [true, "bad_lesson", "smug"],
-    [false, "streak_lost", "shock"], [true, "streak_lost", "shock"], [false, "comeback", "happy"],
+    [false, "streak_lost", "shock"], [true, "streak_lost", "shock"], [false, "comeback", "happy"], [true, "ai_error", "smug"], [false, "ai_error", "sad"],
   ];
   for (const [sincere, event, mood] of cases) {
     assert.equal(getFeedback({ sincere, event }).mood, mood, `${sincere} ${event}`);
