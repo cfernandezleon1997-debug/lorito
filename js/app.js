@@ -8,7 +8,7 @@
  */
 import { initDeps, deps } from "./ui/deps.js";
 import { startRouter } from "./router.js";
-import { clear, el, langFlag, langShort, showToast } from "./ui/dom.js";
+import { langFlag, langShort, showToast } from "./ui/dom.js";
 import { recordActivityDay } from "./ui/session.js";
 
 const headerEl = document.getElementById("app-header");
@@ -124,26 +124,7 @@ function registerServiceWorker() {
 }
 
 async function bootstrap() {
-  try {
-    await initDeps();
-  } catch (err) {
-    clear(mainEl);
-    mainEl.appendChild(
-      el(
-        "div",
-        { class: "card notice--error stack" },
-        el("h1", {}, "Faltan módulos por integrar"),
-        el("p", {}, err.message),
-        el(
-          "a",
-          { class: "btn btn--primary", href: "?mock=1#/bienvenida" },
-          "Abrir con mocks de desarrollo (?mock=1)"
-        )
-      )
-    );
-    return;
-  }
-
+  await initDeps();
   await deps.tts.initTTS().catch(() => {});
 
   // Consultar meta diaria para la fecha local actual al iniciar

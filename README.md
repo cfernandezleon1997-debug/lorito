@@ -33,12 +33,10 @@ python3 -m http.server 8080
 
 Luego abre `http://localhost:8080/` en tu navegador (preferiblemente Chrome para reconocimiento de voz; si tu navegador no soporta reconocimiento de voz, Lorito activa el modo teclado automáticamente).
 
-> **Nota temporal previa a la integración del Módulo B**: mientras los archivos de voz/IA/feedback (`js/speech`, `js/ai`, `js/feedback`) no estén unidos a la rama actual, puedes previsualizar la interfaz con dobles locales abriendo `http://localhost:8080/?mock=1`.
-
-Para correr las pruebas unitarias del núcleo (Node.js 20+):
+Para correr las pruebas unitarias del núcleo, feedback e IA (Node.js 20+):
 
 ```bash
-node --test tests/core
+node --test tests/core tests/feedback/*.test.js tests/ai/*.test.js
 ```
 
 ---
