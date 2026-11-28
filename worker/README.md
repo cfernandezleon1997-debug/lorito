@@ -11,16 +11,17 @@ La clave nunca llega al navegador. Contrato en [`CONTRACTS.md`](../CONTRACTS.md)
 
 ## Configuración (`wrangler.toml`)
 
-- `ALLOWED_ORIGINS`: orígenes permitidos separados por comas. Incluye `http://localhost:8080` para desarrollo y el dominio de GitHub Pages. Si publicas en otro dominio, edítalo antes de desplegar.
+- `ALLOWED_ORIGINS`: orígenes permitidos, separados por comas y comparados de forma exacta. Valor aprobado por la dirección: `http://localhost:8080,https://cfernandezleon1997-debug.github.io`. El origen de GitHub Pages no incluye la ruta `/lorito/`, porque la cabecera `Origin` nunca lleva ruta.
 - `GEMINI_MODEL`: ID del modelo (por defecto `gemini-flash-lite-latest`). Cópialo de AI Studio.
 - `USER_DAILY_LIMIT` (25 por `clientId`), `IP_DAILY_LIMIT` (150 por IP hasheada) y `GLOBAL_DAILY_CAP` (800 en total). El día corre en hora del Pacífico, igual que la cuota gratuita de Gemini.
 - `BURST_LIMITER`: binding de Rate Limiting con 5 peticiones por minuto por `clientId`. Si tienes otro Worker con rate limiting, cambia `namespace_id` por un número único de tu cuenta.
+  **Este límite es aproximado y se aplica por ubicación de Cloudflare:** cada centro de datos cuenta por separado y con consistencia eventual, así que un cliente puede pasar algo más de 5 por minuto, sobre todo si sus peticiones llegan por ubicaciones distintas. Solo frena ráfagas. Las cuotas diarias exactas son las del Durable Object.
 - `QUOTA`: Durable Object `QuotaCounter` con almacenamiento SQLite (migración `new_sqlite_classes`). Hay una instancia por día; cada una borra sus datos dos días después.
 - Secreto `GEMINI_API_KEY` (nunca va en el archivo).
 
 ## Despliegue
 
-Necesitas Node.js 20 o posterior y una cuenta gratuita de Cloudflare. Desde la carpeta `worker/`:
+Necesitas **Node.js 22.12 o posterior** (lo exige wrangler 4.169.0, fijado en `package.json`) y una cuenta gratuita de Cloudflare. Desde la carpeta `worker/`:
 
 ```sh
 npm i -D wrangler
@@ -53,7 +54,7 @@ curl -X POST https://lorito-ai.<sub>.workers.dev/chat \
   -d '{"clientId":"3f2b8c1e-9a4d-4e7f-8b21-6c5d4e3f2a10","lang":"en","level":"A1","persona":"amable","topic":"restaurante","messages":[{"role":"user","text":"Hello, I wants a pizza"}]}'
 ```
 
-Sin la cabecera `Origin` de un origen permitido, el Worker responde `403 {"code":"origin"}`. Esto frena el uso desde otras webs, pero no desde scripts que falsifiquen la cabecera: para eso están las cuotas.
+Sin la cabecera `Origin` de un origen permitido, el Worker responde `403 {"code":"origin"}`. Un cuerpo de más de 32 KiB (medido en bytes UTF-8, con o sin `Content-Length`) o inválido responde `400 {"code":"too_long"}` antes de tocar la cuota. Una respuesta de Gemini que no cumpla el esquema completo de ChatReply responde `502 {"code":"upstream"}`. Esto frena el uso desde otras webs, pero no desde scripts que falsifiquen la cabecera: para eso están las cuotas.
 
 ## Logs
 

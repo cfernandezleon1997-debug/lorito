@@ -1,6 +1,6 @@
 # Lorito · Módulo B (voz, IA, feedback y proxy) — notas de Claude Code
 
-Rama `feat/voice-ai`. Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
+Rama `feat/voice-ai`, PR #4 (borrador hasta que C entregue `config.js`). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
 
 ## Cómo probar
 
@@ -8,72 +8,114 @@ Rama `feat/voice-ai`. Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedbac
 node --test tests/feedback/*.test.js tests/ai/*.test.js
 ```
 
-Resultado en Node.js 22.23: 61 pruebas, 61 pasan. Se repitió con un `config.js` temporal en la raíz igual al de v1 en CONTRACTS.md (61/61) y con la suite de A (`node --test tests/core`, 39/39). El arnés vive en `tests/ai/_stubs/`:
+El arnés vive en `tests/ai/_stubs/`:
 
 - `register.js` registra un hook de resolución (`node:module.register`). Por eso las pruebas importan los módulos con `await import()` después de cargarlo.
 - El hook usa `_stubs/config.js` solo si la raíz no tiene `config.js`. Cuando C lo publique, las pruebas usarán el archivo real. Las pruebas cambian `CONFIG.proxyUrl` en memoria, así que necesitan que `CONFIG` no esté congelado.
 - `cloudflare:workers` se resuelve a un doble mínimo de `DurableObject` porque solo existe dentro de workerd.
-- Las pruebas del Worker usan `node:sqlite` (Node ≥ 22.5) para el Durable Object. En versiones anteriores se omiten y quedan marcadas como skip.
+- Las pruebas del Worker usan `node:sqlite` (Node ≥ 22.5) para el Durable Object. En versiones anteriores se omiten y quedan marcadas como skip. Para desplegar con wrangler 4.169.0 hace falta Node ≥ 22.12.0.
 
-Verificación adicional del Worker con `wrangler dev` (workerd real, Durable Object SQLite y rate limiting locales): health 200, preflight 204 con CORS, origen ajeno 403, cuerpo inválido 400, tres llamadas permitidas con `USER_DAILY_LIMIT=3` y después 429 `quota_user`, otro `clientId` sí pasa. La clave ficticia produjo 502 `upstream`, y el log solo registró `{"event":"upstream_error","status":400,"kind":"bad_key"}`. `wrangler deploy --dry-run` empaqueta los imports relativos de `js/ai` y `js/feedback` (25 KiB).
+## Evidencia
 
-**Pendiente:** cargar los módulos en Chromium (sin build) con el `config.js` real. No lo hice porque requería crear `config.js` en la raíz, que es de C. Lo haré cuando C lo publique, o lo verá el QA de integración.
+### Ronda 2 (cambios requeridos por la dirección) — código probado en el commit `6b4bd03`
+- `node --test tests/feedback/*.test.js tests/ai/*.test.js` en Node 22.23.5: **70/70**, 0 omitidas.
+- `node --test tests/core` (A real, sin `config.js` en la raíz): **39/39**.
+- `npx wrangler deploy --dry-run` (wrangler 4.169.0): empaqueta sin errores (29 KiB).
+- `wrangler dev` (workerd real): un cuerpo de 34 162 bytes con «ñ» (≈17 000 unidades UTF-16) devuelve `400 too_long`, tanto con `Content-Length` como en `Transfer-Encoding: chunked`. Un cuerpo válido llega a Gemini (502 `upstream` con la clave ficticia).
+- Pruebas nuevas:
+  - ChatReply incompleto o con tipos incorrectos en proxy y ownKey: 21 casos por modo → `network`, sin historial ni cuota. En el Worker → 502 `upstream`.
+  - Dos sesiones simultáneas con 19 mensajes consumidos: una se rechaza con `quota_user` sin tocar la red y el contador queda en 20. Los fallos (502, transporte, respuesta inválida) liberan el turno reservado sin consumir cuota.
+  - Modo Sin Filtro: «Eres un desastre, causa» se descarta. «No te burles de mí» suprime el roast en esa respuesta y en las siguientes de la sesión hasta `reset()`. Se comprueban 18 frases de malestar o de parar en es/en/pt y 3 frases normales que no deben suprimirlo. En el Worker, una petición de parar anterior dentro del historial enviado también lo suprime.
+  - Tope de 32 KiB en bytes: con `Content-Length`, en streaming (la lectura se corta a los ~5 fragmentos de 8 KiB), con `Content-Length` falso y con UTF-8 inválido. Ningún rechazo consume cuota, y un cuerpo justo en el límite se acepta.
+  - Banco: ningún remate juzga a quien aprende. `ai_error` sincero → `smug`.
+- Se conservan las pruebas de modo amable, reset y revocación en vuelo.
 
-## Decisiones (lo que el contrato no define)
+### Ronda 1 — commit `eb84822`
+- 61/61 de B. Con un `config.js` temporal igual al de v1: 61/61 de B y 39/39 de A.
+- `wrangler dev`: health 200, preflight 204, origen ajeno 403, cuerpo inválido 400, 429 `quota_user` al superar `USER_DAILY_LIMIT=3`, otro `clientId` sí pasa. El log solo registró `{"event":"upstream_error","status":400,"kind":"bad_key"}`.
+
+## Pendiente antes de quitar el borrador (cuando C entregue `config.js`)
+1. Actualizar `feat/voice-ai` con `main` y repetir `node --test tests/core` y `node --test tests/feedback/*.test.js tests/ai/*.test.js` con el `config.js` real.
+2. Cargar los módulos sin build en Chromium desde un servidor estático (`js/ai/chat.js`, `js/feedback/feedback.js`, `js/speech/tts.js`, `js/speech/stt.js`).
+3. Voz con gesto de usuario: `speak` en en/pt/es, `stop()` a mitad de un texto largo, `listen` con permiso concedido y denegado, y el teclado como alternativa en Firefox.
+4. Ambos modos con Gemini real: ownKey con una clave de prueba y proxy con el Worker desplegado (`wrangler deploy` y `CONFIG.proxyUrl`). Confirmar a qué modelo apunta `gemini-flash-lite-latest` y que acepta `thinkingConfig`.
+5. Registrar aquí el commit probado, los comandos, los resultados y lo que quede pendiente.
+
+## Decisiones de la dirección (revisión del PR #4)
+- **400 `too_long` para cualquier cuerpo inválido:** aprobado para v1.
+- **`disabled` tras `reset()`:** aprobado para v1, solo para envíos en cola. Una respuesta válida en vuelo puede resolverse sin roast y sin repoblar el historial.
+- **`invalid` (400 del Worker) y `aborted` (envío cancelado por reset):** aprobados como propuesta para v2. Requieren actualizar `CONTRACTS.md`.
+- **`ALLOWED_ORIGINS`:** exactamente `http://localhost:8080,https://cfernandezleon1997-debug.github.io`, sin `/lorito/` porque `Origin` no lleva ruta. Ya está así en `wrangler.toml`.
+
+## Decisiones de diseño (lo que el contrato no define)
 
 ### Compartido
-- `js/feedback/filter.js` es el filtro compartido (banco, cliente y Worker). Tiene dos listas:
+- `js/feedback/filter.js` es el filtro compartido (banco, cliente y Worker). Tiene tres listas:
   - `HARD_DENYLIST`: insultos identitarios, regionales, de género y orientación, discapacidad, cuerpo, religión, sexo, violencia e insultos personales fuertes. Si aparece en `reply`, `reply_es` o en las correcciones, la respuesta entera se trata como `blocked`.
-  - `ROAST_DENYLIST`: términos que pueden ser válidos en el material de práctica («negro» como color, «chino» como idioma) pero no en un roast. Un roast que incumple esta lista se vuelve `null`. También se descarta si pasa de 200 caracteres.
-- `detectDistress()` busca en el último mensaje del usuario señales de tristeza, frustración, autolesión o la petición de parar (es/en/pt). Ante la duda, prefiere suprimir el roast. «stop» solo cuenta al inicio del mensaje o en frases como «please stop», para no saltar con «bus stop».
-- `js/ai/gemini.js` contiene `buildGeminiBody`, el esquema de respuesta, el parseo tolerante, la validación (`sanitizeReply`) y la clasificación de errores. No usa el DOM. `chat.js` reexporta `buildGeminiBody` y el Worker lo importa directamente, para no arrastrar `state.js` al bundle.
+  - `ROAST_DENYLIST`: términos que pueden ser válidos en el material de práctica («negro» como color, «chino» como idioma) pero no en un roast.
+  - `PERSONAL_ATTACK_DENYLIST` (ronda 2): hablarle a la persona en segunda persona («eres», «sos», «you are», «você é») y los juicios sobre su capacidad o su valor («desastre», «no tienes remedio», «das pena», «vergüenza ajena», «tonto», «burro», «stupid»…).
+
+  Un roast que incumple `ROAST_DENYLIST` o `PERSONAL_ATTACK_DENYLIST` se vuelve `null`. También se descarta si pasa de 200 caracteres.
+- `detectDistress()` reconoce en es/en/pt la tristeza, la frustración, la autolesión, las quejas por la burla («no te burles de mí», «don't make fun of me», «para de me zoar», «no es gracioso») y las peticiones de parar. «stop» solo cuenta al inicio del mensaje o en frases como «please stop», para no saltar con «bus stop».
+- `shouldSuppressRoast(userTexts)` revisa todos los mensajes del usuario de la ventana enviada (hasta 12), no solo el último. Así una petición de parar sigue vigente en el Worker, que no guarda estado. El cliente además la recuerda durante toda la sesión hasta `reset()`.
+- `js/ai/gemini.js` contiene `buildGeminiBody`, el esquema de respuesta, el parseo tolerante, la validación y la clasificación de errores. No usa el DOM. `chat.js` reexporta `buildGeminiBody` y el Worker lo importa directamente, para no arrastrar `state.js` al bundle.
+- **Validación (ronda 2):** `isChatReplyShape` exige los cinco campos:
+  - `reply` y `reply_es` como texto no vacío.
+  - `corrections` como array cuyos elementos tengan `wrong` y `right` no vacíos y `explanation_es` de tipo string.
+  - `roast_es` presente, con valor string o null.
+  - `mood` dentro del enum.
+
+  Si falta algo, la respuesta es inválida: `network` en el cliente y 502 `upstream` en el Worker, sin historial ni cuota. Después de validar solo se normaliza: un máximo de 2 correcciones, el roast filtrado y el mood ajustado a la persona.
 
 ### Razonamiento de Gemini
-No pude leer ai.google.dev desde este entorno. Lo verifiqué con los tipos de `@google/genai` 3.6.1, que incluyen `thinkingLevel` (`MINIMAL`…`XHIGH`) y `thinkingBudget`. Los modelos `gemini-2.5*` usan `thinkingBudget: 0`. Gemini 3.x y los alias `-latest` usan `thinkingLevel: "MINIMAL"`. Si el modelo responde 400 por el campo de razonamiento, cliente y Worker reintentan una vez sin `thinkingConfig`. Conviene confirmar en AI Studio a qué modelo apunta hoy `gemini-flash-lite-latest`.
+No pude leer ai.google.dev desde este entorno. Lo verifiqué con los tipos de `@google/genai` 3.6.1, que incluyen `thinkingLevel` (`MINIMAL`…`XHIGH`) y `thinkingBudget`. Los modelos `gemini-2.5*` usan `thinkingBudget: 0`. Gemini 3.x y los alias `-latest` usan `thinkingLevel: "MINIMAL"`. Si el modelo responde 400 por el campo de razonamiento, cliente y Worker reintentan una vez sin `thinkingConfig`.
 
 ### chat.js
-- El historial guarda como máximo 12 entradas. El cuerpo enviado lleva como máximo 12, incluido el mensaje nuevo, y empieza siempre por `user` (se descarta una entrada `model` inicial si queda suelta).
-- Texto vacío o de más de 300 caracteres → `too_long`. El contrato no tiene un código para texto vacío.
-- La cuota local se comprueba con `canUseAi()` antes de enviar. `registerAiMessage()` se llama una vez por respuesta válida, también si llega después de un `reset()`, porque ya consumió cuota del servidor.
-- `reset()`: la respuesta en vuelo se entrega sin roast y no entra al historial. Los envíos encolados antes del reset que aún no salieron se rechazan con `disabled` («La charla se reinició antes de enviar este mensaje»). **Propuesta:** el contrato no tiene un código para esto; si la dirección lo prefiere, se puede añadir `aborted`.
+- El historial guarda como máximo 12 entradas. El cuerpo enviado lleva como máximo 12, incluido el mensaje nuevo, y empieza siempre por `user`.
+- Texto vacío o de más de 300 caracteres → `too_long`.
+- **Cuota local (ronda 2):** antes de enviar se reserva un turno en un contador de módulo compartido por todas las sesiones. Se rechaza con `quota_user` si `canUseAi()` es false o si los usados de hoy más los reservados alcanzan `CONFIG.dailyAiLimit`. La reserva se libera en `finally`, con éxito o con error. `registerAiMessage()` solo se llama con una respuesta válida, también si llega después de un `reset()`, porque ya consumió cuota del servidor. Así ningún fallo consume cuota y sesiones simultáneas no superan el límite.
+- `reset()`: la respuesta en vuelo se entrega sin roast y no entra al historial. Los envíos en cola que aún no salieron se rechazan con `disabled`. `reset()` también reabre el roast si la sesión lo había detenido.
 - Si `sincereMode` se apaga (o deja de valer la edad) mientras hay una respuesta en vuelo, se quita el roast y el mood pasa a `sad` o `happy`. Si `aiMode` cambia en vuelo, esa respuesta se entrega y el siguiente envío usa el modo nuevo.
 - Proxy: 429 → `quota_user` salvo `{code:"quota_global"}`; 400 → `too_long`; 403 → `network`; 502 `blocked` → `blocked`; otros estados, transporte o JSON inválido → `network`. Tiempo límite de 20 s.
-- ownKey: clave vacía, 401, 403 o 400 con `API_KEY_INVALID` o un mensaje sobre la clave → `bad_key`. 429 → `quota_user` con un mensaje sobre la cuota de la clave propia. Un 400 por largo → `too_long`. 400 `FAILED_PRECONDITION` (región) → `network` con explicación. `promptFeedback.blockReason` o `finishReason` en SAFETY/PROHIBITED_CONTENT/BLOCKLIST/SPII/RECITATION → `blocked`. La clave solo viaja en `x-goog-api-key`. El módulo no escribe logs.
-- `clientId` es un UUID v4 de `crypto.randomUUID()` (o `getRandomValues`) persistido en `storage` bajo `clientId`. `resetAll()` de A lo borra junto con todo lo demás.
+- ownKey: clave vacía, 401, 403 o 400 con `API_KEY_INVALID` o un mensaje sobre la clave → `bad_key`. 429 → `quota_user`. Un 400 por largo → `too_long`. 400 `FAILED_PRECONDITION` (región) → `network`. Bloqueo de seguridad → `blocked`. La clave solo viaja en `x-goog-api-key`. El módulo no escribe logs.
+- `clientId` es un UUID v4 persistido en `storage` bajo `clientId`.
 
-### feedback.js
+### feedback.js y banco
 - El banco se carga con top-level await (fetch en el navegador, `fs` en Node). Si falla, usa un banco mínimo de respaldo y `getFeedback` nunca lanza.
-- Bolsa por `modo:evento` en `storage["feedbackBags"]`: `{ v: hash del banco, left: [índices], last }`. Si el banco cambia, la bolsa se rehace. Se toma la primera frase elegible de la bolsa. Las frases pendientes con variables se conservan para llamadas que las traigan. Al rehacer la bolsa se evita repetir la última frase.
-- El modo sincero ignora `vars.nombre` y su banco no usa `{nombre}`. Las variables se limpian (sin llaves ni saltos de línea, 40 caracteres como máximo).
-- Moods: correct, perfect_lesson y comeback → `happy`; streak_lost → `shock`; wrong, near, silence y bad_lesson → `sad` (amable) o `smug` (sincero); ai_error → `sad` (amable) o `shock` (sincero), porque el error es de la máquina. Un evento desconocido devuelve una frase genérica con `happy`.
-- Recuentos del banco: sincero → wrong 65, near 26, silence 25, correct 31, perfect_lesson 20, bad_lesson 20, streak_lost 20, comeback 20, ai_error 10; amable → wrong 25, correct 25, near 11 y 10 en el resto. Releí todo el banco como revisión editorial y cambié una frase que aludía a la boca. Las frases evitan concordancias de género con quien aprende («tranqui», «crack», «te quedaste en modo estatua»).
+- Bolsa por `modo:evento` en `storage["feedbackBags"]`: `{ v: hash del banco, left: [índices], last }`. Las frases pendientes con variables se conservan para llamadas compatibles. Al rehacer la bolsa se evita repetir la última frase.
+- El modo sincero ignora `vars.nombre` y su banco no usa `{nombre}`.
+- Moods: correct, perfect_lesson y comeback → `happy`; streak_lost → `shock`; wrong, near, silence, bad_lesson y ai_error → `sad` (amable) o `smug` (sincero). El `ai_error` sincero pasó de `shock` a `smug` en la ronda 2, según la pauta de errores.
+- **Recuentos (237 sinceras, 121 amables):**
+  - sincero: wrong 65, near 26, silence 25, correct 31, perfect_lesson 20, bad_lesson 20, streak_lost 20, comeback 20, ai_error 10.
+  - amable: wrong 25, correct 25, near 11 y 10 en el resto.
+
+  En la ronda 1 informé por error 257 sinceras; la cifra correcta siempre fue 237.
+- **Ronda 2:** reescribí 14 remates que juzgaban a quien aprende («¿Seguro que eres tú?», «¿o te pasaron la respuesta?», «Seguro fue suerte», «no te agrandes», «vergüenza/palta ajena», «pareces tío…», etc.) para que la burla recaiga en la frase o la respuesta. Una prueba lo vigila. Releí de nuevo el banco completo.
 
 ### Voz
-- `listVoices` ordena primero por región preferida (pt-BR antes que pt-PT; es-419 > es-MX > es-US > es-ES > es), luego las voces locales y después las de mejor calidad (nombres con natural/neural/premium/enhanced/mejorada/Siri/Google). La región va primero porque una voz local de pt-PT sería peor opción que una remota de pt-BR.
-- `speak` corta lo que esté sonando antes de empezar, reproduce los fragmentos uno a uno (≤ 180 caracteres por oraciones) y su tiempo límite es de 3 s + 160 ms por carácter, dividido por la velocidad. Sin soporte resuelve al momento. La velocidad se limita a 0,5–2.
-- `listen`: `audio-capture` → `not-allowed` (sin micrófono); `language-not-supported` → `unsupported`; otros errores desconocidos → `network`. Si termina sin resultado final pero con un parcial (pasa en Safari), resuelve con ese parcial y `confidence: 0`. Una nueva llamada a `listen` aborta la anterior (`aborted`).
+- `listVoices` ordena primero por región preferida (pt-BR antes que pt-PT; es-419 > es-MX > es-US > es-ES > es), luego las voces locales y después las de mejor calidad.
+- `speak` corta lo que esté sonando, reproduce fragmentos de ≤ 180 caracteres uno a uno, con un tiempo límite de 3 s + 160 ms por carácter dividido por la velocidad. Sin soporte resuelve al momento.
+- `listen`: `audio-capture` → `not-allowed`; `language-not-supported` → `unsupported`; otros errores desconocidos → `network`. Si termina con un parcial y sin resultado final (pasa en Safari), resuelve con ese parcial y `confidence: 0`. Una nueva llamada aborta la anterior.
 
 ### Worker
-- **Limitación de v1:** el contrato solo define un 400 (`too_long`), así que cualquier cuerpo inválido (JSON roto, enums, clientId, roles, más de 12 mensajes, texto vacío, tema de más de 80 caracteres o con caracteres de control, cuerpo de más de 32 KB) responde `400 {code:"too_long"}`. **Propuesta para v2:** `400 {code:"invalid"}`.
-- `/chat` exige un `Origin` de `ALLOWED_ORIGINS`, incluido el preflight. `/health` responde a cualquiera y solo añade CORS para orígenes permitidos.
-- Orden: origen → validación → ráfaga (rate limiting por clientId) → cuota diaria atómica en el DO → Gemini. La cuota no se devuelve si Gemini falla; es lo más simple y protege el tope global.
-- La IP se guarda como SHA-256 de `día:IP` (sin IP en claro y sin correlación entre días). Sin `CF-Connecting-IP` (dev local) se usa `"unknown"`.
-- El DO de cada día (`idFromName("YYYY-MM-DD")` en America/Los_Angeles) programa una alarma a 48 h que borra sus datos.
-- Un 429 de Gemini en modo proxy se informa como 502 `upstream`. El contrato no prevé ese caso y el cliente lo muestra como `network`.
-- Turnstile queda fuera de v1, como pide la dirección.
-- `ALLOWED_ORIGINS` incluye `http://localhost:8080` y el dominio de GitHub Pages del repositorio. Ajústalo si la app se publica en otro dominio.
-- Sintaxis de `wrangler.toml` verificada contra `config-schema.json` de wrangler 4.169.0 (`[[ratelimits]]` con `simple = { limit, period }`, `period` 10 o 60; `[[migrations]] new_sqlite_classes`), con `wrangler deploy --dry-run` y `wrangler dev`. No pude abrir developers.cloudflare.com desde este entorno. Que los Durable Objects con SQLite estén en el plan Free lo afirmo por lo que sé, sin verificarlo hoy; el README documenta la alternativa con KV.
+- Orden: origen → lectura acotada → validación → ráfaga → cuota diaria atómica → Gemini. La cuota no se devuelve si Gemini falla.
+- **Tope de cuerpo (ronda 2):** `readBodyLimited` rechaza si `Content-Length` supera 32 KiB y, si no, lee el stream contando bytes y lo cancela al pasar el tope. Después decodifica UTF-8 en modo estricto. Todo rechazo devuelve `400 too_long` antes de tocar la cuota.
+- **Ráfaga:** el binding de Rate Limiting de Cloudflare es aproximado y cuenta por ubicación. Cada centro de datos lleva su propio contador con consistencia eventual, así que un cliente puede superar ligeramente 5 por minuto. Las cuotas diarias exactas las aplica el Durable Object.
+- La IP se guarda como SHA-256 de `día:IP`. Sin `CF-Connecting-IP` se usa `"unknown"`.
+- El DO de cada día (`idFromName("YYYY-MM-DD")`, America/Los_Angeles) programa una alarma a 48 h que borra sus datos.
+- Un 429 de Gemini en modo proxy se informa como 502 `upstream`.
+- Turnstile queda fuera de v1.
+- `wrangler.toml` está verificado con el esquema de wrangler 4.169.0, `--dry-run` y `wrangler dev`. No pude abrir developers.cloudflare.com. La disponibilidad de los Durable Objects SQLite en el plan Free no está verificada hoy; el README documenta la alternativa con KV.
 
 ## Despliegue
-Ver [`worker/README.md`](worker/README.md): `npm i -D wrangler`, `npx wrangler login`, `npx wrangler secret put GEMINI_API_KEY`, `npx wrangler deploy`, y luego copiar la URL en `CONFIG.proxyUrl`.
+Ver [`worker/README.md`](worker/README.md). Requiere Node ≥ 22.12.0. Pasos: `npm i -D wrangler`, `npx wrangler login`, `npx wrangler secret put GEMINI_API_KEY`, `npx wrangler deploy`, y después copiar la URL en `CONFIG.proxyUrl`.
 
 ## Limitaciones de navegadores
-- **Firefox:** no tiene SpeechRecognition; la UI debe pasar a teclado (`isSTTSupported()` es false). TTS sí funciona.
-- **Chrome/Edge:** el reconocimiento envía audio a servidores de Google y necesita internet (error `network` sin conexión). Requiere HTTPS o localhost y un gesto del usuario. Las voces «Google …» son remotas.
-- **Safari iOS/macOS:** voces tardías (por eso `initTTS` espera 1,5 s). El reconocimiento a veces no marca resultados como finales (se usa el parcial). En iOS, `speechSynthesis.speak` debe dispararse desde un gesto del usuario la primera vez.
-- **Android WebView / PWA instalada:** la disponibilidad de SpeechRecognition varía según el fabricante; la UI debe estar lista para el teclado.
+- **Firefox:** no tiene SpeechRecognition; la UI pasa a teclado. TTS sí funciona.
+- **Chrome/Edge:** el reconocimiento envía audio a Google y necesita internet. Requiere HTTPS o localhost y un gesto del usuario. Las voces «Google …» son remotas.
+- **Safari iOS/macOS:** voces tardías (`initTTS` espera 1,5 s). Los resultados a veces no se marcan como finales (se usa el parcial). En iOS el primer `speak` debe salir de un gesto del usuario.
+- **Android WebView / PWA instalada:** la disponibilidad de SpeechRecognition varía según el fabricante.
 
-## Dudas para la dirección y C
-1. ¿Añadimos `aborted` a los errores de chat (envío cancelado por reset) e `invalid` al 400 del Worker en v2?
-2. C: ¿`CONFIG` puede quedar como objeto mutable? Las pruebas de B cambian `proxyUrl` en memoria.
-3. C: confirmar el dominio final de producción para `ALLOWED_ORIGINS`.
+## Dudas abiertas
+1. C: ¿`CONFIG` puede quedar como objeto mutable? Las pruebas de B cambian `proxyUrl` en memoria.
+2. Dirección: actualizar `CONTRACTS.md` con `invalid` y `aborted` cuando se abra v2.
