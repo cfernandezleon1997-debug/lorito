@@ -1,6 +1,9 @@
 # Lorito · Módulo B (voz, IA, feedback y proxy) — notas de Claude Code
 
-Rama `feat/voice-ai`, PR #4 (en revisión; ronda 3 aplicada salvo el punto 1b, pendiente de una decisión). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
+Rama `feat/voice-ai`, PR #4 (en revisión; ronda 3 completa, incluido el punto 1b). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
+
+## Autorización puntual de la dirección (punto 1b, PR #4)
+El encargo limita los imports de A a `js/core/storage.js`, `js/core/dates.js` y `js/core/state.js`. Para cerrar el punto 1b en v1, la dirección autorizó la opción (a): **solo `js/ai/chat.js` importa `bus` de `../core/events.js`, y únicamente para observar el consentimiento** con los eventos públicos de A (`settings:changed` y `state:changed`). No emite eventos ni importa nada más de `events.js`. Ningún otro archivo de B usa el bus.
 
 ## Cómo probar
 
@@ -17,6 +20,24 @@ El arnés vive en `tests/ai/_stubs/`:
 
 ## Evidencia
 
+### Ronda 3, punto 1b — commit `2694f31`, con el `config.js` real de `main` (3574e4f, idéntico en la rama)
+Node 22.23.5:
+- `node --test tests/core` → **39/39**.
+- `node --test tests/feedback/*.test.js tests/ai/*.test.js` → **76/76**, 0 omitidas.
+- Carga sin build en Chromium (Playwright headless, `python3 -m http.server`): `js/ai/chat.js` carga con su nuevo import de `events.js` sin errores de consola. Con el `CONFIG` real (`proxyUrl` vacío) responde `disabled`.
+
+Implementación:
+- Un único par de listeners por módulo (`bus.on("settings:changed")` y `bus.on("state:changed")`), registrado al cargar `chat.js`. Crear o reiniciar sesiones no añade suscripciones.
+- Cada envío que sale con persona sincera crea una marca `{ revoked }` en un conjunto compartido por todas las sesiones. La marca se borra al terminar el envío, con éxito o con error.
+- Ante cualquiera de esos eventos, si la persona sincera deja de valer (`sincereMode` apagado o `ageConfirmed18` perdido mediante `update()`/`resetAll()`), se marcan como revocados todos los envíos sinceros en vuelo.
+- Reactivar el modo no desmarca nada. Esa respuesta sale con `roast_es: null` y mood amable (`sad` si hay correcciones, `happy` si no). Los envíos nuevos con el consentimiento vigente sí pueden recibir roast.
+- Historial y cuota se conservan: la respuesta válida entra al historial y consume un turno local como cualquier otra.
+
+Regresiones nuevas en `tests/ai/chat.test.js`. Las dos primeras fallan con el `chat.js` anterior:
+1. Envío sincero con fetch diferido, `setSincereMode` apagado y reactivado, y luego se libera la respuesta. Sale con `roast_es: null` y `mood: "sad"`, entra al historial y la cuota sube a 1. El envío siguiente recibe el roast (`smug`) y la cuota sube a 2.
+2. Dos sesiones sinceras en vuelo; se pierde y se recupera `ageConfirmed18` con `update()`. Las dos respuestas salen sin roast, y un envío nuevo vuelve a recibirlo.
+3. Crear y reiniciar 50 sesiones, con envíos incluidos, no llama a `bus.on`.
+
 ### Ronda 3 (segunda revisión del PR #4) — código probado en `30e7f64`, con el `config.js` real de `main` (3574e4f)
 Node 22.23.5:
 - `node --test tests/core` → **39/39**.
@@ -28,7 +49,7 @@ Node 22.23.5:
 
 Cambios y regresiones:
 1. **Parar desde que se recibe:** `send()` evalúa la petición de parar o el malestar al recibir el mensaje, no al salir de la cola. La respuesta anterior que aún estaba en camino sale con `roast_es: null` y mood amable. Regresión con fetch diferido para «Please stop», «No quiero que sigas» y «Por favor, pode parar?»: falla con el código anterior y pasa con el nuevo.
-   - **1b. Apagar y reactivar el modo sincero antes de que llegue la respuesta: NO resuelto, pendiente de decisión.** El cliente no puede detectarlo con lo que tiene permitido importar. Al resolverse la respuesta, `getState()` vuelve a mostrar el modo activo y la edad confirmada, y el estado no guarda rastro del apagado intermedio. Detectarlo requiere suscribirse a `settings:changed` en `js/core/events.js` (API pública de A en CONTRACTS.md), pero el encargo limita los imports de A a `storage.js`, `dates.js` y `state.js`. Intenté el cambio con `bus.on` y el sistema de permisos lo bloqueó por esa restricción. No lo esquivé. Opciones:
+   - **1b. Apagar y reactivar el modo sincero antes de que llegue la respuesta: resuelto en `2694f31`** con la autorización puntual de la dirección (ver arriba). Contexto original: El cliente no puede detectarlo con lo que tiene permitido importar. Al resolverse la respuesta, `getState()` vuelve a mostrar el modo activo y la edad confirmada, y el estado no guarda rastro del apagado intermedio. Detectarlo requiere suscribirse a `settings:changed` en `js/core/events.js` (API pública de A en CONTRACTS.md), pero el encargo limita los imports de A a `storage.js`, `dates.js` y `state.js`. Intenté el cambio con `bus.on` y el sistema de permisos lo bloqueó por esa restricción. No lo esquivé. Opciones:
      - (a) Que la dirección autorice importar `events.js` solo para escuchar `settings:changed`/`state:changed`. Es un cambio de unas 10 líneas en `chat.js` más su regresión.
      - (b) Que A exponga en `state.js` un contador de revocaciones del modo sincero.
 2. **Más variantes de parar (es/en/pt)**, en el cliente y en el Worker: «no quiero que sigas/continúes», «¿puedes parar?», «por favor, detente», «can/could/would you stop», «please stop», «stop, please», «I want you to stop», «no more jokes», «pode/poderia parar», «por favor, para/pare», «não quero que continue», «chega de…». Siguen neutrales «bus stop», «Where is the bus stop?», «Can you stop at the bank?» e «I want to stop at the store».
@@ -113,6 +134,7 @@ No pude leer ai.google.dev desde este entorno. Lo verifiqué con los tipos de `@
 - Texto vacío o de más de 300 caracteres → `too_long`.
 - **Cuota local (ronda 2):** antes de enviar se reserva un turno en un contador de módulo compartido por todas las sesiones. Se rechaza con `quota_user` si `canUseAi()` es false o si los usados de hoy más los reservados alcanzan `CONFIG.dailyAiLimit`. La reserva se libera en `finally`, con éxito o con error. `registerAiMessage()` solo se llama con una respuesta válida, también si llega después de un `reset()`, porque ya consumió cuota del servidor. Así ningún fallo consume cuota y sesiones simultáneas no superan el límite. Una respuesta inválida (ChatReply incompleto, tipos incorrectos o mood fuera del enum) cuenta como fallo: `network`, sin cuota local ni historial. En modo proxy, la cuota del Worker ya se consumió antes de llamar a Gemini.
 - **Tiempo límite (ronda 3):** 20 s que cubren la petición y la lectura completa del cuerpo (`requestJson`).
+- **Revocación en vuelo (ronda 3, 1b):** cada envío sincero lleva una marca que se activa si el consentimiento se retira mientras espera respuesta. Usa los eventos públicos de A; ver «Autorización puntual».
 - **Parar (ronda 3):** la petición de parar o el malestar se evalúan en `send()`, al recibir el mensaje. Detienen el roast de las respuestas en camino y de las siguientes hasta `reset()`.
 - `reset()`: la respuesta en vuelo se entrega sin roast y no entra al historial. Los envíos en cola que aún no salieron se rechazan con `disabled`. `reset()` también reabre el roast si la sesión lo había detenido.
 - Si `sincereMode` se apaga (o deja de valer la edad) mientras hay una respuesta en vuelo, se quita el roast y el mood pasa a `sad` o `happy`. Si `aiMode` cambia en vuelo, esa respuesta se entrega y el siguiente envío usa el modo nuevo.
@@ -158,5 +180,4 @@ Ver [`worker/README.md`](worker/README.md). Requiere Node ≥ 22.12.0. Pasos: `n
 - **Android WebView / PWA instalada:** la disponibilidad de SpeechRecognition varía según el fabricante.
 
 ## Dudas abiertas
-0. **Punto 1b de la ronda 3 (decisión requerida):** ¿se autoriza importar `js/core/events.js` en `js/ai/chat.js` para detectar que el modo sincero se apagó y se reactivó mientras una respuesta estaba en camino, o prefiere la dirección que A exponga un contador en `state.js`? Detalle en «Ronda 3».
 1. Dirección: actualizar `CONTRACTS.md` con `invalid` y `aborted` cuando se abra v2.
