@@ -1,6 +1,6 @@
 # Lorito · Módulo B (voz, IA, feedback y proxy) — notas de Claude Code
 
-Rama `feat/voice-ai`, PR #4 (listo para revisión tras integrar el `config.js` de C). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
+Rama `feat/voice-ai`, PR #4 (en revisión; ronda 3 aplicada salvo el punto 1b, pendiente de una decisión). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
 
 ## Cómo probar
 
@@ -16,6 +16,31 @@ El arnés vive en `tests/ai/_stubs/`:
 - Las pruebas del Worker usan `node:sqlite` (Node ≥ 22.5) para el Durable Object. En versiones anteriores se omiten y quedan marcadas como skip. Para desplegar con wrangler 4.169.0 hace falta Node ≥ 22.12.0.
 
 ## Evidencia
+
+### Ronda 3 (segunda revisión del PR #4) — código probado en `30e7f64`, con el `config.js` real de `main` (3574e4f)
+Node 22.23.5:
+- `node --test tests/core` → **39/39**.
+- `node --test tests/feedback/*.test.js tests/ai/*.test.js` → **73/73**, 0 omitidas.
+- `npx wrangler deploy --dry-run` (wrangler 4.169.0) empaqueta sin errores.
+- `wrangler dev` (workerd real) con el `wrangler.toml` desplegable, preflight `OPTIONS /chat`:
+  - 204 para `http://localhost:8080` y para `https://cfernandezleon1997-debug.github.io`.
+  - 403 para `http://localhost:8080/`, `https://cfernandezleon1997-debug.github.io/` y `https://cfernandezleon1997-debug.github.io/lorito/`.
+
+Cambios y regresiones:
+1. **Parar desde que se recibe:** `send()` evalúa la petición de parar o el malestar al recibir el mensaje, no al salir de la cola. La respuesta anterior que aún estaba en camino sale con `roast_es: null` y mood amable. Regresión con fetch diferido para «Please stop», «No quiero que sigas» y «Por favor, pode parar?»: falla con el código anterior y pasa con el nuevo.
+   - **1b. Apagar y reactivar el modo sincero antes de que llegue la respuesta: NO resuelto, pendiente de decisión.** El cliente no puede detectarlo con lo que tiene permitido importar. Al resolverse la respuesta, `getState()` vuelve a mostrar el modo activo y la edad confirmada, y el estado no guarda rastro del apagado intermedio. Detectarlo requiere suscribirse a `settings:changed` en `js/core/events.js` (API pública de A en CONTRACTS.md), pero el encargo limita los imports de A a `storage.js`, `dates.js` y `state.js`. Intenté el cambio con `bus.on` y el sistema de permisos lo bloqueó por esa restricción. No lo esquivé. Opciones:
+     - (a) Que la dirección autorice importar `events.js` solo para escuchar `settings:changed`/`state:changed`. Es un cambio de unas 10 líneas en `chat.js` más su regresión.
+     - (b) Que A exponga en `state.js` un contador de revocaciones del modo sincero.
+2. **Más variantes de parar (es/en/pt)**, en el cliente y en el Worker: «no quiero que sigas/continúes», «¿puedes parar?», «por favor, detente», «can/could/would you stop», «please stop», «stop, please», «I want you to stop», «no more jokes», «pode/poderia parar», «por favor, para/pare», «não quero que continue», «chega de…». Siguen neutrales «bus stop», «Where is the bus stop?», «Can you stop at the bank?» e «I want to stop at the store».
+3. **Banco sincero:** reescribí 16 remates más que juzgaban a quien aprende («ni tirando una moneda al aire fallabas tanto», «se te olvidó la respuesta», «¿dónde escondías ese talento?», «más constancia que eso») o lo comparaban con otra persona («ni el tío del grupo familiar se equivoca tanto», «como quien…», «ni el profe…», «como el tío…», «algunos ex»). El remate recae ahora en la frase, la respuesta o el resultado. La prueba del banco vigila esos patrones. Los recuentos y los mínimos se mantienen.
+4. **Timeout hasta leer el cuerpo:** `requestJson` mantiene el temporizador activo durante `fetch` y la lectura del cuerpo. Al vencer aborta la petición y rechaza con `network` aunque el stream no respete la señal. Regresión en proxy y ownKey con un stream JSON que nunca termina:
+   - El envío sigue pendiente justo antes de los 20 s y da `network` al llegar a 20 s.
+   - La señal queda abortada, no se consume cuota y el historial no cambia.
+   - La reserva se libera: otra sesión usa el último turno del día.
+
+   Falla con el código anterior (el envío queda colgado).
+5. **Orígenes exactos:** el Worker ya no normaliza barras finales; compara la cabecera `Origin` con cada valor de `ALLOWED_ORIGINS` (solo recorta espacios de la lista). La prueba lee `ALLOWED_ORIGINS` del `wrangler.toml` real. Comprueba 204 y POST 200 para los dos valores exactos, y 403 `origin` (sin CORS) para variantes con barra, ruta, esquema distinto, otro puerto o mayúsculas. Los espacios iniciales los recorta el propio estándar `Headers`, así que no son un caso distinguible.
+6. **Cuota y respuestas inválidas:** un ChatReply inválido (proxy, ownKey o Worker) **no consume cuota local ni modifica el historial**: el turno reservado se libera y `registerAiMessage()` no se llama. En modo proxy, **la cuota diaria del Worker sí quedó consumida**, porque se incrementa de forma atómica antes de llamar a Gemini y no se devuelve si la respuesta es inválida o falla. Es intencional: protege el tope global.
 
 ### Integración con `config.js` real de C — merge de `main` (3574e4f, PR #5) en `943e67e`
 - `config.js` de C: objeto `CONFIG` mutable (no congelado) con los valores de v1 y `proxyUrl: ""`. El hook de pruebas ya no lo sustituye: resuelve `config.js` en la raíz real (comprobado resolviendo el hook desde `js/ai/chat.js`).
@@ -69,7 +94,7 @@ El arnés vive en `tests/ai/_stubs/`:
   - `PERSONAL_ATTACK_DENYLIST` (ronda 2): hablarle a la persona en segunda persona («eres», «sos», «you are», «você é») y los juicios sobre su capacidad o su valor («desastre», «no tienes remedio», «das pena», «vergüenza ajena», «tonto», «burro», «stupid»…).
 
   Un roast que incumple `ROAST_DENYLIST` o `PERSONAL_ATTACK_DENYLIST` se vuelve `null`. También se descarta si pasa de 200 caracteres.
-- `detectDistress()` reconoce en es/en/pt la tristeza, la frustración, la autolesión, las quejas por la burla («no te burles de mí», «don't make fun of me», «para de me zoar», «no es gracioso») y las peticiones de parar. «stop» solo cuenta al inicio del mensaje o en frases como «please stop», para no saltar con «bus stop».
+- `detectDistress()` reconoce en es/en/pt la tristeza, la frustración, la autolesión, las quejas por la burla («no te burles de mí», «don't make fun of me», «para de me zoar», «no es gracioso») y las peticiones de parar, incluidas las formuladas como pregunta o con «por favor» («¿puedes parar?», «Can you stop, please?», «Por favor, pode parar?»). «stop» solo cuenta al inicio del mensaje, en frases como «please stop», o en «can you stop» seguido de fin de frase, «please», «it», «now», «the jokes»…, para no saltar con «bus stop» ni con «Can you stop at the bank?».
 - `shouldSuppressRoast(userTexts)` revisa todos los mensajes del usuario de la ventana enviada (hasta 12), no solo el último. Así una petición de parar sigue vigente en el Worker, que no guarda estado. El cliente además la recuerda durante toda la sesión hasta `reset()`.
 - `js/ai/gemini.js` contiene `buildGeminiBody`, el esquema de respuesta, el parseo tolerante, la validación y la clasificación de errores. No usa el DOM. `chat.js` reexporta `buildGeminiBody` y el Worker lo importa directamente, para no arrastrar `state.js` al bundle.
 - **Validación (ronda 2):** `isChatReplyShape` exige los cinco campos:
@@ -86,7 +111,9 @@ No pude leer ai.google.dev desde este entorno. Lo verifiqué con los tipos de `@
 ### chat.js
 - El historial guarda como máximo 12 entradas. El cuerpo enviado lleva como máximo 12, incluido el mensaje nuevo, y empieza siempre por `user`.
 - Texto vacío o de más de 300 caracteres → `too_long`.
-- **Cuota local (ronda 2):** antes de enviar se reserva un turno en un contador de módulo compartido por todas las sesiones. Se rechaza con `quota_user` si `canUseAi()` es false o si los usados de hoy más los reservados alcanzan `CONFIG.dailyAiLimit`. La reserva se libera en `finally`, con éxito o con error. `registerAiMessage()` solo se llama con una respuesta válida, también si llega después de un `reset()`, porque ya consumió cuota del servidor. Así ningún fallo consume cuota y sesiones simultáneas no superan el límite.
+- **Cuota local (ronda 2):** antes de enviar se reserva un turno en un contador de módulo compartido por todas las sesiones. Se rechaza con `quota_user` si `canUseAi()` es false o si los usados de hoy más los reservados alcanzan `CONFIG.dailyAiLimit`. La reserva se libera en `finally`, con éxito o con error. `registerAiMessage()` solo se llama con una respuesta válida, también si llega después de un `reset()`, porque ya consumió cuota del servidor. Así ningún fallo consume cuota y sesiones simultáneas no superan el límite. Una respuesta inválida (ChatReply incompleto, tipos incorrectos o mood fuera del enum) cuenta como fallo: `network`, sin cuota local ni historial. En modo proxy, la cuota del Worker ya se consumió antes de llamar a Gemini.
+- **Tiempo límite (ronda 3):** 20 s que cubren la petición y la lectura completa del cuerpo (`requestJson`).
+- **Parar (ronda 3):** la petición de parar o el malestar se evalúan en `send()`, al recibir el mensaje. Detienen el roast de las respuestas en camino y de las siguientes hasta `reset()`.
 - `reset()`: la respuesta en vuelo se entrega sin roast y no entra al historial. Los envíos en cola que aún no salieron se rechazan con `disabled`. `reset()` también reabre el roast si la sesión lo había detenido.
 - Si `sincereMode` se apaga (o deja de valer la edad) mientras hay una respuesta en vuelo, se quita el roast y el mood pasa a `sad` o `happy`. Si `aiMode` cambia en vuelo, esa respuesta se entrega y el siguiente envío usa el modo nuevo.
 - Proxy: 429 → `quota_user` salvo `{code:"quota_global"}`; 400 → `too_long`; 403 → `network`; 502 `blocked` → `blocked`; otros estados, transporte o JSON inválido → `network`. Tiempo límite de 20 s.
@@ -111,6 +138,7 @@ No pude leer ai.google.dev desde este entorno. Lo verifiqué con los tipos de `@
 - `listen`: `audio-capture` → `not-allowed`; `language-not-supported` → `unsupported`; otros errores desconocidos → `network`. Si termina con un parcial y sin resultado final (pasa en Safari), resuelve con ese parcial y `confidence: 0`. Una nueva llamada aborta la anterior.
 
 ### Worker
+- **Orígenes (ronda 3):** comparación exacta de la cabecera `Origin` con cada valor de `ALLOWED_ORIGINS`, sin normalizar barras ni rutas.
 - Orden: origen → lectura acotada → validación → ráfaga → cuota diaria atómica → Gemini. La cuota no se devuelve si Gemini falla.
 - **Tope de cuerpo (ronda 2):** `readBodyLimited` rechaza si `Content-Length` supera 32 KiB y, si no, lee el stream contando bytes y lo cancela al pasar el tope. Después decodifica UTF-8 en modo estricto. Todo rechazo devuelve `400 too_long` antes de tocar la cuota.
 - **Ráfaga:** el binding de Rate Limiting de Cloudflare es aproximado y cuenta por ubicación. Cada centro de datos lleva su propio contador con consistencia eventual, así que un cliente puede superar ligeramente 5 por minuto. Las cuotas diarias exactas las aplica el Durable Object.
@@ -130,4 +158,5 @@ Ver [`worker/README.md`](worker/README.md). Requiere Node ≥ 22.12.0. Pasos: `n
 - **Android WebView / PWA instalada:** la disponibilidad de SpeechRecognition varía según el fabricante.
 
 ## Dudas abiertas
+0. **Punto 1b de la ronda 3 (decisión requerida):** ¿se autoriza importar `js/core/events.js` en `js/ai/chat.js` para detectar que el modo sincero se apagó y se reactivó mientras una respuesta estaba en camino, o prefiere la dirección que A exponga un contador en `state.js`? Detalle en «Ronda 3».
 1. Dirección: actualizar `CONTRACTS.md` con `invalid` y `aborted` cuando se abra v2.
