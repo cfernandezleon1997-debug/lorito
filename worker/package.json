@@ -1,0 +1,16 @@
+{
+  "name": "lorito-ai-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "check": "wrangler deploy --dry-run --outdir dist"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  }
+}
