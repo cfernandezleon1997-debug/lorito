@@ -1,6 +1,6 @@
 # Lorito · Módulo B (voz, IA, feedback y proxy) — notas de Claude Code
 
-Rama `feat/voice-ai`, PR #4 (borrador hasta que C entregue `config.js`). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
+Rama `feat/voice-ai`, PR #4 (listo para revisión tras integrar el `config.js` de C). Rutas del módulo: `js/speech/**`, `js/ai/**`, `js/feedback/**`, `worker/**`, `tests/feedback/**` y `tests/ai/**`. No se modificó `CONTRACTS.md` ni archivos de A o C.
 
 ## Cómo probar
 
@@ -11,11 +11,31 @@ node --test tests/feedback/*.test.js tests/ai/*.test.js
 El arnés vive en `tests/ai/_stubs/`:
 
 - `register.js` registra un hook de resolución (`node:module.register`). Por eso las pruebas importan los módulos con `await import()` después de cargarlo.
-- El hook usa `_stubs/config.js` solo si la raíz no tiene `config.js`. Cuando C lo publique, las pruebas usarán el archivo real. Las pruebas cambian `CONFIG.proxyUrl` en memoria, así que necesitan que `CONFIG` no esté congelado.
+- El hook usa `_stubs/config.js` solo si la raíz no tiene `config.js`. Con el `config.js` de C ya en `main`, las pruebas usan el archivo real. Cambian `CONFIG.proxyUrl` en memoria, lo que funciona porque el `CONFIG` de C no está congelado.
 - `cloudflare:workers` se resuelve a un doble mínimo de `DurableObject` porque solo existe dentro de workerd.
 - Las pruebas del Worker usan `node:sqlite` (Node ≥ 22.5) para el Durable Object. En versiones anteriores se omiten y quedan marcadas como skip. Para desplegar con wrangler 4.169.0 hace falta Node ≥ 22.12.0.
 
 ## Evidencia
+
+### Integración con `config.js` real de C — merge de `main` (3574e4f, PR #5) en `943e67e`
+- `config.js` de C: objeto `CONFIG` mutable (no congelado) con los valores de v1 y `proxyUrl: ""`. El hook de pruebas ya no lo sustituye: resuelve `config.js` en la raíz real (comprobado resolviendo el hook desde `js/ai/chat.js`).
+- Node 22.23.5:
+  - `node --test tests/core` → **39/39**.
+  - `node --test tests/feedback/*.test.js tests/ai/*.test.js` → **70/70**, 0 omitidas.
+- **Carga sin build en Chromium (Playwright 1.x headless)**, con `python3 -m http.server 8080` sirviendo el repositorio sin cambios:
+  - `config.js`, `js/ai/chat.js`, `js/feedback/feedback.js`, `js/speech/tts.js` y `js/speech/stt.js` cargan como módulos nativos sin errores de consola.
+  - El banco carga por fetch (237 frases sinceras y 121 amables) y `getFeedback` persiste `lorito:v1:feedbackBags` en localStorage.
+  - Chat con el `CONFIG` real (`proxyUrl` vacío, modo proxy por defecto): `disabled` con «Este Lorito no tiene configurado el servidor de IA…» y sin tráfico de red.
+- **Voz con gesto de usuario (clic real de Playwright), en headless:**
+  - `isTTSSupported()` e `isSTTSupported()` dan true. `initTTS()` termina en ≤ 1,5 s con 0 voces (headless no trae voces).
+  - `speak` de un texto largo seguido de `stop()` se resolvió en 5 ms, sin colgarse: el sintetizador sin voces responde con error.
+  - `listen({ maxMs: 1500 })` sin micrófono terminó en `timeout` y liberó la sesión.
+  - No hubo audio real; ver pendientes.
+
+### Pendientes tras la integración (para el QA de C/dirección)
+1. Voz en dispositivos reales con audio y micrófono (Chrome Android/escritorio, Safari iOS): reproducción en en/pt/es, `stop()` a mitad, `listen` con permiso concedido y denegado, y teclado en Firefox. Headless solo verifica que nada se cuelga.
+2. Gemini real en ambos modos. Requiere una clave de prueba para ownKey y desplegar el Worker (`wrangler secret put GEMINI_API_KEY`, `wrangler deploy`) con `CONFIG.proxyUrl` apuntando a él. Confirmar a qué modelo apunta `gemini-flash-lite-latest` y que acepta `thinkingConfig` (si no, hay reintento automático sin él). Revisar algunos roasts reales del modo sincero.
+3. `CONFIG.proxyUrl` sigue vacío en `main`: hasta desplegar el Worker, el chat en modo proxy muestra `disabled` y solo funciona el modo de clave propia.
 
 ### Ronda 2 (cambios requeridos por la dirección) — código probado en el commit `6b4bd03`
 - `node --test tests/feedback/*.test.js tests/ai/*.test.js` en Node 22.23.5: **70/70**, 0 omitidas.
@@ -33,13 +53,6 @@ El arnés vive en `tests/ai/_stubs/`:
 ### Ronda 1 — commit `eb84822`
 - 61/61 de B. Con un `config.js` temporal igual al de v1: 61/61 de B y 39/39 de A.
 - `wrangler dev`: health 200, preflight 204, origen ajeno 403, cuerpo inválido 400, 429 `quota_user` al superar `USER_DAILY_LIMIT=3`, otro `clientId` sí pasa. El log solo registró `{"event":"upstream_error","status":400,"kind":"bad_key"}`.
-
-## Pendiente antes de quitar el borrador (cuando C entregue `config.js`)
-1. Actualizar `feat/voice-ai` con `main` y repetir `node --test tests/core` y `node --test tests/feedback/*.test.js tests/ai/*.test.js` con el `config.js` real.
-2. Cargar los módulos sin build en Chromium desde un servidor estático (`js/ai/chat.js`, `js/feedback/feedback.js`, `js/speech/tts.js`, `js/speech/stt.js`).
-3. Voz con gesto de usuario: `speak` en en/pt/es, `stop()` a mitad de un texto largo, `listen` con permiso concedido y denegado, y el teclado como alternativa en Firefox.
-4. Ambos modos con Gemini real: ownKey con una clave de prueba y proxy con el Worker desplegado (`wrangler deploy` y `CONFIG.proxyUrl`). Confirmar a qué modelo apunta `gemini-flash-lite-latest` y que acepta `thinkingConfig`.
-5. Registrar aquí el commit probado, los comandos, los resultados y lo que quede pendiente.
 
 ## Decisiones de la dirección (revisión del PR #4)
 - **400 `too_long` para cualquier cuerpo inválido:** aprobado para v1.
@@ -117,5 +130,4 @@ Ver [`worker/README.md`](worker/README.md). Requiere Node ≥ 22.12.0. Pasos: `n
 - **Android WebView / PWA instalada:** la disponibilidad de SpeechRecognition varía según el fabricante.
 
 ## Dudas abiertas
-1. C: ¿`CONFIG` puede quedar como objeto mutable? Las pruebas de B cambian `proxyUrl` en memoria.
-2. Dirección: actualizar `CONTRACTS.md` con `invalid` y `aborted` cuando se abra v2.
+1. Dirección: actualizar `CONTRACTS.md` con `invalid` y `aborted` cuando se abra v2.
