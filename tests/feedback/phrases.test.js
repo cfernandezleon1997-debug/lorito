@@ -83,8 +83,15 @@ test("ninguna frase contiene términos prohibidos (denylist de la prueba y filtr
   }
 });
 
-test("los remates no juzgan a quien aprende (sin «eres», trampa ni vergüenza ajena)", () => {
-  const judging = /(^|[^a-zñ])(eres|sos|seguro que eres|quien eres|parece que estudiaste|te pasaron la respuesta|fue suerte|verguenza ajena|palta ajena|no te agrandes|no te creas)([^a-zñ]|$)/u;
+test("los remates no juzgan a quien aprende ni lo comparan con otra persona", () => {
+  const judging = new RegExp("(^|[^a-zñ])(" + [
+    // Juicios sobre quien aprende
+    "eres", "sos", "seguro que eres", "quien eres", "parece que estudiaste", "te pasaron la respuesta", "fue suerte",
+    "verguenza ajena", "palta ajena", "no te agrandes", "no te creas", "se te olvido", "escondias", "fallabas",
+    "como tu de", "mas constancia",
+    // Comparaciones con otra persona
+    "como quien", "ni el tio", "ni el profe", "como el tio", "algunos ex", "pareces",
+  ].join("|") + ")([^a-zñ]|$)", "u");
   for (const { mode, event, text } of all) {
     assert.doesNotMatch(normalizeForFilter(text), judging, `${mode}.${event}: «${text}»`);
   }
