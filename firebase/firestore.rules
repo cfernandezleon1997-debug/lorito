@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /scores/{weekId}/players/{friendCode} {
+      allow read: if request.auth != null;
+
+      function validScore() {
+        let score = request.resource.data;
+        return request.auth != null
+          && request.auth.uid == score.uid
+          && friendCode.matches('^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{6}$')
+          && score.name is string && score.name.size() <= 20
+          && score.weekly is int && score.weekly >= 0 && score.weekly <= 100000;
+      }
+
+      allow create: if validScore();
+      allow update: if validScore() && resource.data.uid == request.auth.uid;
+    }
+  }
+}
