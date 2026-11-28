@@ -1,0 +1,146 @@
+{
+  "id": "en-u2-l4",
+  "title": "En el restaurante",
+  "goal": "Pide el menú y escoge un plato.",
+  "unitId": "en-u2",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-table",
+      "term": "table",
+      "translation": "mesa",
+      "example": "A table for two?"
+    },
+    {
+      "id": "en-v-menu",
+      "term": "menu",
+      "translation": "menú",
+      "example": "Yes, and the menu, please."
+    },
+    {
+      "id": "en-v-chicken",
+      "term": "chicken",
+      "translation": "pollo",
+      "example": "Would you like chicken?"
+    },
+    {
+      "id": "en-v-fish",
+      "term": "fish",
+      "translation": "pescado",
+      "example": "I'll have the fish."
+    },
+    {
+      "id": "en-v-vegetables",
+      "term": "vegetables",
+      "translation": "verduras",
+      "example": "It comes with vegetables."
+    },
+    {
+      "id": "en-v-side-dish",
+      "term": "side dish",
+      "translation": "guarnición",
+      "example": "What's the side dish?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "A table for two?",
+      "translation": "¿Una mesa para dos?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sí, y el menú, por favor.",
+      "answers": [
+        "Yes, and the menu, please."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Would you like chicken?",
+      "translation": "¿Quisieras pollo?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a pedir el pescado.",
+      "answers": [
+        "I'll have the fish.",
+        "I will have the fish."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "It comes with vegetables.",
+      "translation": "Viene con verduras."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Cuál es la guarnición?",
+      "answers": [
+        "What's the side dish?",
+        "What is the side dish?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Yes, and the menu, please.",
+      "translation": "Sí, y el menú, por favor."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "table",
+      "options": [
+        "mesa",
+        "menú",
+        "pollo"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "fish",
+          "pescado"
+        ],
+        [
+          "vegetables",
+          "verduras"
+        ],
+        [
+          "side dish",
+          "guarnición"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "A table for two?",
+          "translation": "¿Una mesa para dos?"
+        },
+        {
+          "who": "user",
+          "text": "Yes, and the menu, please.",
+          "translation": "Sí, y el menú, por favor."
+        },
+        {
+          "who": "tutor",
+          "text": "Would you like chicken?",
+          "translation": "¿Quisieras pollo?"
+        },
+        {
+          "who": "user",
+          "text": "I'll have the fish.",
+          "translation": "Voy a pedir el pescado.",
+          "accept": [
+            "I will have the fish."
+          ]
+        }
+      ]
+    }
+  ]
+}

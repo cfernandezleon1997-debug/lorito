@@ -1,0 +1,141 @@
+{
+  "id": "en-u2-l3",
+  "title": "Pedir en un café",
+  "goal": "Pide un café y elige el tamaño.",
+  "unitId": "en-u2",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-order",
+      "term": "order",
+      "translation": "pedir",
+      "example": "Are you ready to order?"
+    },
+    {
+      "id": "en-v-coffee",
+      "term": "coffee",
+      "translation": "café",
+      "example": "A coffee, please."
+    },
+    {
+      "id": "en-v-small",
+      "term": "small",
+      "translation": "pequeño",
+      "example": "Small or large?"
+    },
+    {
+      "id": "en-v-large",
+      "term": "large",
+      "translation": "grande",
+      "example": "A large coffee, please."
+    },
+    {
+      "id": "en-v-milk",
+      "term": "milk",
+      "translation": "leche",
+      "example": "With milk, please."
+    },
+    {
+      "id": "en-v-no-sugar",
+      "term": "no sugar",
+      "translation": "sin azúcar",
+      "example": "No sugar, please."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Are you ready to order?",
+      "translation": "¿Ya sabes qué vas a pedir?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Un café, por favor.",
+      "answers": [
+        "A coffee, please."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Small or large?",
+      "translation": "¿Pequeño o grande?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Un café grande, por favor.",
+      "answers": [
+        "A large coffee, please."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "With milk, please.",
+      "translation": "Con leche, por favor."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sin azúcar, por favor.",
+      "answers": [
+        "No sugar, please."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "A coffee, please.",
+      "translation": "Un café, por favor."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "order",
+      "options": [
+        "pequeño",
+        "café",
+        "pedir"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "large",
+          "grande"
+        ],
+        [
+          "milk",
+          "leche"
+        ],
+        [
+          "no sugar",
+          "sin azúcar"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Are you ready to order?",
+          "translation": "¿Ya sabes qué vas a pedir?"
+        },
+        {
+          "who": "user",
+          "text": "A coffee, please.",
+          "translation": "Un café, por favor."
+        },
+        {
+          "who": "tutor",
+          "text": "Small or large?",
+          "translation": "¿Pequeño o grande?"
+        },
+        {
+          "who": "user",
+          "text": "A large coffee, please.",
+          "translation": "Un café grande, por favor."
+        }
+      ]
+    }
+  ]
+}

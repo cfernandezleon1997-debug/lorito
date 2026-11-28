@@ -1,0 +1,154 @@
+{
+  "id": "en-u3-l3",
+  "title": "Pedir direcciones",
+  "goal": "Pregunta cómo llegar y confirma dónde debes girar.",
+  "unitId": "en-u3",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-museum",
+      "term": "museum",
+      "translation": "museo",
+      "example": "How do I get to the museum?"
+    },
+    {
+      "id": "en-v-straight",
+      "term": "straight",
+      "translation": "de frente",
+      "example": "Go straight for two blocks."
+    },
+    {
+      "id": "en-v-turn",
+      "term": "turn",
+      "translation": "girar",
+      "example": "Should I turn left at the bank?"
+    },
+    {
+      "id": "en-v-across-from",
+      "term": "across from",
+      "translation": "frente a",
+      "example": "Yes, the museum is across from the park."
+    },
+    {
+      "id": "en-v-corner",
+      "term": "corner",
+      "translation": "esquina",
+      "example": "There's a bakery on the corner."
+    },
+    {
+      "id": "en-v-near",
+      "term": "near",
+      "translation": "cerca de",
+      "example": "Is the station near here?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "How do I get to the museum?",
+      "translation": "¿Cómo llego al museo?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sigue de frente dos cuadras.",
+      "answers": [
+        "Go straight for two blocks."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Should I turn left at the bank?",
+      "translation": "¿Debo girar a la izquierda en el banco?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sí, el museo queda frente al parque.",
+      "answers": [
+        "Yes, the museum is across from the park."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "There's a bakery on the corner.",
+      "translation": "Hay una panadería en la esquina.",
+      "accept": [
+        "There is a bakery on the corner."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿La estación queda cerca de aquí?",
+      "answers": [
+        "Is the station near here?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Go straight for two blocks.",
+      "translation": "Sigue de frente dos cuadras."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "museum",
+      "options": [
+        "girar",
+        "de frente",
+        "museo"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "across from",
+          "frente a"
+        ],
+        [
+          "corner",
+          "esquina"
+        ],
+        [
+          "near",
+          "cerca de"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Can I help you?",
+          "translation": "¿Te puedo ayudar?"
+        },
+        {
+          "who": "user",
+          "text": "How do I get to the museum?",
+          "translation": "¿Cómo llego al museo?"
+        },
+        {
+          "who": "tutor",
+          "text": "Go straight for two blocks.",
+          "translation": "Sigue de frente dos cuadras."
+        },
+        {
+          "who": "user",
+          "text": "Should I turn left at the bank?",
+          "translation": "¿Debo girar a la izquierda en el banco?"
+        },
+        {
+          "who": "tutor",
+          "text": "Yes, the museum is across from the park.",
+          "translation": "Sí, el museo queda frente al parque."
+        },
+        {
+          "who": "user",
+          "text": "Thanks for your help!",
+          "translation": "¡Gracias por tu ayuda!"
+        }
+      ]
+    }
+  ]
+}

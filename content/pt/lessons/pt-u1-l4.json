@@ -1,0 +1,152 @@
+{
+  "id": "pt-u1-l4",
+  "title": "Números e idade",
+  "goal": "Pregunta la edad y responde con números escritos en portugués.",
+  "unitId": "pt-u1",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-quantos-anos",
+      "term": "quantos anos",
+      "translation": "cuántos años",
+      "example": "Quantos anos você tem?"
+    },
+    {
+      "id": "pt-v-vinte-e-um",
+      "term": "vinte e um",
+      "translation": "veintiuno",
+      "example": "Eu tenho vinte e um anos."
+    },
+    {
+      "id": "pt-v-aniversario",
+      "term": "aniversário",
+      "translation": "cumpleaños",
+      "example": "Quando é seu aniversário?"
+    },
+    {
+      "id": "pt-v-maio",
+      "term": "maio",
+      "translation": "mayo",
+      "example": "É no mês de maio."
+    },
+    {
+      "id": "pt-v-dezoito",
+      "term": "dezoito",
+      "translation": "dieciocho",
+      "example": "Meu primo tem dezoito anos."
+    },
+    {
+      "id": "pt-v-trinta",
+      "term": "trinta",
+      "translation": "treinta",
+      "example": "Minha irmã tem trinta anos."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Quantos anos você tem?",
+      "translation": "¿Cuántos años tienes?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Tengo veintiún años.",
+      "answers": [
+        "Eu tenho vinte e um anos.",
+        "Tenho vinte e um anos."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Quando é seu aniversário?",
+      "translation": "¿Cuándo es tu cumpleaños?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Es en mayo.",
+      "answers": [
+        "É no mês de maio.",
+        "É em maio."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Meu primo tem dezoito anos.",
+      "translation": "Mi primo tiene dieciocho años."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi hermana tiene treinta años.",
+      "answers": [
+        "Minha irmã tem trinta anos."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu tenho vinte e um anos.",
+      "translation": "Tengo veintiún años.",
+      "accept": [
+        "Tenho vinte e um anos."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "quantos anos",
+      "options": [
+        "cuántos años",
+        "veintiuno",
+        "cumpleaños"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "maio",
+          "mayo"
+        ],
+        [
+          "dezoito",
+          "dieciocho"
+        ],
+        [
+          "trinta",
+          "treinta"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Quantos anos você tem?",
+          "translation": "¿Cuántos años tienes?"
+        },
+        {
+          "who": "user",
+          "text": "Eu tenho vinte e um anos.",
+          "translation": "Tengo veintiún años.",
+          "accept": [
+            "Tenho vinte e um anos."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Quando é seu aniversário?",
+          "translation": "¿Cuándo es tu cumpleaños?"
+        },
+        {
+          "who": "user",
+          "text": "É no mês de maio.",
+          "translation": "Es en mayo.",
+          "accept": [
+            "É em maio."
+          ]
+        }
+      ]
+    }
+  ]
+}

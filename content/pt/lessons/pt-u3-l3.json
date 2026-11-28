@@ -1,0 +1,166 @@
+{
+  "id": "pt-u3-l3",
+  "title": "Pedindo direções",
+  "goal": "Pide indicaciones y ubica un lugar por puntos de referencia.",
+  "unitId": "pt-u3",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-praca",
+      "term": "praça",
+      "translation": "plaza",
+      "example": "Como eu chego à praça principal?"
+    },
+    {
+      "id": "pt-v-seguir-em-frente",
+      "term": "seguir em frente",
+      "translation": "seguir de frente",
+      "example": "Siga em frente até o semáforo."
+    },
+    {
+      "id": "pt-v-virar",
+      "term": "virar",
+      "translation": "girar",
+      "example": "Eu viro à direita no semáforo?"
+    },
+    {
+      "id": "pt-v-em-frente-a",
+      "term": "em frente a",
+      "translation": "frente a",
+      "example": "Isso, a praça fica em frente ao banco."
+    },
+    {
+      "id": "pt-v-esquina",
+      "term": "esquina",
+      "translation": "esquina",
+      "example": "A farmácia fica naquela esquina."
+    },
+    {
+      "id": "pt-v-perto",
+      "term": "perto",
+      "translation": "cerca",
+      "example": "Fica perto daqui ou preciso pegar um ônibus?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Como eu chego à praça principal?",
+      "translation": "¿Cómo llego a la plaza principal?",
+      "accept": [
+        "Como eu chego na praça principal?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sigue de frente hasta el semáforo.",
+      "answers": [
+        "Siga em frente até o semáforo."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu viro à direita no semáforo?",
+      "translation": "¿Giro a la derecha en el semáforo?",
+      "accept": [
+        "Viro à direita no semáforo?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Exacto, la plaza queda frente al banco.",
+      "answers": [
+        "Isso, a praça fica em frente ao banco."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "A farmácia fica naquela esquina.",
+      "translation": "La farmacia queda en aquella esquina."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Queda cerca de aquí o necesito tomar un bus?",
+      "answers": [
+        "Fica perto daqui ou preciso pegar um ônibus?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Siga em frente até o semáforo.",
+      "translation": "Sigue de frente hasta el semáforo."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "praça",
+      "options": [
+        "girar",
+        "seguir de frente",
+        "plaza"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "em frente a",
+          "frente a"
+        ],
+        [
+          "esquina",
+          "esquina"
+        ],
+        [
+          "perto",
+          "cerca"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você está procurando algum lugar?",
+          "translation": "¿Estás buscando algún lugar?"
+        },
+        {
+          "who": "user",
+          "text": "Como eu chego à praça principal?",
+          "translation": "¿Cómo llego a la plaza principal?",
+          "accept": [
+            "Como eu chego na praça principal?"
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Siga em frente até o semáforo.",
+          "translation": "Sigue de frente hasta el semáforo."
+        },
+        {
+          "who": "user",
+          "text": "Eu viro à direita no semáforo?",
+          "translation": "¿Giro a la derecha en el semáforo?",
+          "accept": [
+            "Viro à direita no semáforo?"
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Isso, a praça fica em frente ao banco.",
+          "translation": "Exacto, la plaza queda frente al banco."
+        },
+        {
+          "who": "user",
+          "text": "Muito obrigada pela ajuda!",
+          "translation": "¡Muchas gracias por la ayuda!",
+          "accept": [
+            "Muito obrigado pela ajuda!"
+          ]
+        }
+      ]
+    }
+  ]
+}

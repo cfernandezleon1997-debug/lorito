@@ -1,0 +1,158 @@
+{
+  "id": "pt-u3-l2",
+  "title": "Ônibus e metrô",
+  "goal": "Averigua dónde tomar el bus y cómo conectar con el metro.",
+  "unitId": "pt-u3",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-onibus",
+      "term": "ônibus",
+      "translation": "bus",
+      "example": "Qual ônibus vai para o centro?"
+    },
+    {
+      "id": "pt-v-ponto",
+      "term": "ponto",
+      "translation": "paradero",
+      "example": "O ponto fica do outro lado da rua."
+    },
+    {
+      "id": "pt-v-pegar",
+      "term": "pegar",
+      "translation": "tomar",
+      "example": "Onde eu posso pegar o ônibus?"
+    },
+    {
+      "id": "pt-v-metro",
+      "term": "metrô",
+      "translation": "metro",
+      "example": "Você pode trocar para o metrô no centro."
+    },
+    {
+      "id": "pt-v-passagem",
+      "term": "passagem",
+      "translation": "pasaje",
+      "example": "Quanto custa a passagem de metrô?"
+    },
+    {
+      "id": "pt-v-descer",
+      "term": "descer",
+      "translation": "bajarse",
+      "example": "A gente desce na próxima estação."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Qual ônibus vai para o centro?",
+      "translation": "¿Qué bus va al centro?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "El paradero está al otro lado de la calle.",
+      "answers": [
+        "O ponto fica do outro lado da rua."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Dónde puedo tomar el bus?",
+      "answers": [
+        "Onde eu posso pegar o ônibus?",
+        "Onde posso pegar o ônibus?"
+      ],
+      "hint": "Pegar o ônibus significa «tomar el bus». Para pegar algo con cola se usa colar."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Puedes hacer conexión con el metro en el centro.",
+      "answers": [
+        "Você pode trocar para o metrô no centro."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Quanto custa a passagem de metrô?",
+      "translation": "¿Cuánto cuesta el pasaje del metro?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Nos bajamos en la próxima estación.",
+      "answers": [
+        "A gente desce na próxima estação."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "O ponto fica do outro lado da rua.",
+      "translation": "El paradero está al otro lado de la calle."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "ônibus",
+      "options": [
+        "paradero",
+        "bus",
+        "tomar"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "metrô",
+          "metro"
+        ],
+        [
+          "passagem",
+          "pasaje"
+        ],
+        [
+          "descer",
+          "bajarse"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você vai para onde?",
+          "translation": "¿Adónde vas?"
+        },
+        {
+          "who": "user",
+          "text": "Qual ônibus vai para o centro?",
+          "translation": "¿Qué bus va al centro?"
+        },
+        {
+          "who": "tutor",
+          "text": "O ônibus dez vai para o centro.",
+          "translation": "El bus diez va al centro."
+        },
+        {
+          "who": "user",
+          "text": "Onde eu posso pegar o ônibus?",
+          "translation": "¿Dónde puedo tomar el bus?",
+          "accept": [
+            "Onde posso pegar o ônibus?"
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "O ponto fica do outro lado da rua.",
+          "translation": "El paradero está al otro lado de la calle."
+        },
+        {
+          "who": "user",
+          "text": "Depois eu posso trocar para o metrô?",
+          "translation": "¿Después puedo hacer conexión con el metro?"
+        }
+      ]
+    }
+  ]
+}

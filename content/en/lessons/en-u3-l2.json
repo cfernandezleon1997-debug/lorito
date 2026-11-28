@@ -1,0 +1,151 @@
+{
+  "id": "en-u3-l2",
+  "title": "En el hotel",
+  "goal": "Regístrate en un hotel y averigua dónde está tu habitación.",
+  "unitId": "en-u3",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-reservation",
+      "term": "reservation",
+      "translation": "reserva",
+      "example": "Do you have a reservation?"
+    },
+    {
+      "id": "en-v-under",
+      "term": "under",
+      "translation": "a nombre de",
+      "example": "It's under the name Ruiz."
+    },
+    {
+      "id": "en-v-room",
+      "term": "room",
+      "translation": "habitación",
+      "example": "Your room is on the second floor."
+    },
+    {
+      "id": "en-v-elevator",
+      "term": "elevator",
+      "translation": "ascensor",
+      "example": "Where can I find the elevator?"
+    },
+    {
+      "id": "en-v-key-card",
+      "term": "key card",
+      "translation": "tarjeta de acceso",
+      "example": "Here's your key card."
+    },
+    {
+      "id": "en-v-breakfast",
+      "term": "breakfast",
+      "translation": "desayuno",
+      "example": "What time does breakfast start?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Do you have a reservation?",
+      "translation": "¿Tiene una reserva?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Está a nombre de Ruiz.",
+      "answers": [
+        "It's under the name Ruiz.",
+        "It is under the name Ruiz."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Your room is on the second floor.",
+      "translation": "Su habitación queda en el segundo piso."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Dónde está el ascensor?",
+      "answers": [
+        "Where can I find the elevator?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Here's your key card.",
+      "translation": "Aquí tiene su tarjeta de acceso.",
+      "accept": [
+        "Here is your key card."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿A qué hora empieza el desayuno?",
+      "answers": [
+        "What time does breakfast start?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "It's under the name Ruiz.",
+      "translation": "Está a nombre de Ruiz.",
+      "accept": [
+        "It is under the name Ruiz."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "reservation",
+      "options": [
+        "a nombre de",
+        "reserva",
+        "habitación"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "elevator",
+          "ascensor"
+        ],
+        [
+          "key card",
+          "tarjeta de acceso"
+        ],
+        [
+          "breakfast",
+          "desayuno"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Do you have a reservation?",
+          "translation": "¿Tiene una reserva?"
+        },
+        {
+          "who": "user",
+          "text": "It's under the name Ruiz.",
+          "translation": "Está a nombre de Ruiz.",
+          "accept": [
+            "It is under the name Ruiz."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Your room is on the second floor.",
+          "translation": "Su habitación queda en el segundo piso."
+        },
+        {
+          "who": "user",
+          "text": "Where can I find the elevator?",
+          "translation": "¿Dónde está el ascensor?"
+        }
+      ]
+    }
+  ]
+}

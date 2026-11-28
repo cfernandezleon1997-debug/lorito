@@ -1,0 +1,105 @@
+{
+  "lang": "en",
+  "title": "Inglés estadounidense",
+  "units": [
+    {
+      "id": "en-u1",
+      "level": "A1",
+      "title": "Saludos y presentaciones",
+      "description": "Saluda, preséntate y habla de tu familia.",
+      "lessons": [
+        {
+          "id": "en-u1-l1",
+          "title": "Hola y adiós",
+          "goal": "Saluda y despídete según el momento del día."
+        },
+        {
+          "id": "en-u1-l2",
+          "title": "¿Cómo te llamas?",
+          "goal": "Pregunta y di tu nombre en una presentación."
+        },
+        {
+          "id": "en-u1-l3",
+          "title": "¿De dónde eres?",
+          "goal": "Pregunta de dónde es alguien y di dónde vive."
+        },
+        {
+          "id": "en-u1-l4",
+          "title": "Números y edad",
+          "goal": "Pregunta la edad y responde con números escritos en inglés."
+        },
+        {
+          "id": "en-u1-l5",
+          "title": "Mi familia",
+          "goal": "Presenta a tu familia en una conversación breve."
+        }
+      ]
+    },
+    {
+      "id": "en-u2",
+      "level": "A1",
+      "title": "Comida y restaurante",
+      "description": "Pide comida y resuelve una visita al restaurante.",
+      "lessons": [
+        {
+          "id": "en-u2-l1",
+          "title": "Comidas y bebidas",
+          "goal": "Identifica alimentos y bebidas de un almuerzo."
+        },
+        {
+          "id": "en-u2-l2",
+          "title": "Me gusta / no me gusta",
+          "goal": "Di qué comidas te gustan y pregunta por preferencias."
+        },
+        {
+          "id": "en-u2-l3",
+          "title": "Pedir en un café",
+          "goal": "Pide un café y elige el tamaño."
+        },
+        {
+          "id": "en-u2-l4",
+          "title": "En el restaurante",
+          "goal": "Pide el menú y escoge un plato."
+        },
+        {
+          "id": "en-u2-l5",
+          "title": "Pagar la cuenta",
+          "goal": "Pide la cuenta y elige cómo pagar."
+        }
+      ]
+    },
+    {
+      "id": "en-u3",
+      "level": "A2",
+      "title": "Viajes y ciudad",
+      "description": "Muévete por la ciudad y cuenta tus planes.",
+      "lessons": [
+        {
+          "id": "en-u3-l1",
+          "title": "En el aeropuerto",
+          "goal": "Encuentra tu puerta de embarque y confirma la hora."
+        },
+        {
+          "id": "en-u3-l2",
+          "title": "En el hotel",
+          "goal": "Regístrate en un hotel y averigua dónde está tu habitación."
+        },
+        {
+          "id": "en-u3-l3",
+          "title": "Pedir direcciones",
+          "goal": "Pregunta cómo llegar y confirma dónde debes girar."
+        },
+        {
+          "id": "en-u3-l4",
+          "title": "Transporte y horarios",
+          "goal": "Consulta el horario, compra un boleto y ubica el andén."
+        },
+        {
+          "id": "en-u3-l5",
+          "title": "Planes del fin de semana",
+          "goal": "Cuenta tus planes con going to e invita a otra persona."
+        }
+      ]
+    }
+  ]
+}

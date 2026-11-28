@@ -1,0 +1,158 @@
+{
+  "id": "en-u2-l5",
+  "title": "Pagar la cuenta",
+  "goal": "Pide la cuenta y elige cómo pagar.",
+  "unitId": "en-u2",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-bill",
+      "term": "bill",
+      "translation": "cuenta",
+      "example": "Could I get the bill?"
+    },
+    {
+      "id": "en-v-pay",
+      "term": "pay",
+      "translation": "pagar",
+      "example": "How would you like to pay?"
+    },
+    {
+      "id": "en-v-card",
+      "term": "card",
+      "translation": "tarjeta",
+      "example": "Can I pay by card?"
+    },
+    {
+      "id": "en-v-cash",
+      "term": "cash",
+      "translation": "efectivo",
+      "example": "We also take cash."
+    },
+    {
+      "id": "en-v-receipt",
+      "term": "receipt",
+      "translation": "recibo",
+      "example": "A receipt, please."
+    },
+    {
+      "id": "en-v-change",
+      "term": "change",
+      "translation": "vuelto",
+      "example": "Here's your change."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Could I get the bill?",
+      "translation": "¿Me trae la cuenta?",
+      "accept": [
+        "Can I get the check?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Cómo quisiera pagar?",
+      "answers": [
+        "How would you like to pay?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Can I pay by card?",
+      "translation": "¿Puedo pagar con tarjeta?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "También aceptamos efectivo.",
+      "answers": [
+        "We also take cash."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "A receipt, please.",
+      "translation": "Un recibo, por favor."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Aquí está su vuelto.",
+      "answers": [
+        "Here's your change.",
+        "Here is your change."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "How would you like to pay?",
+      "translation": "¿Cómo quisiera pagar?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "bill",
+      "options": [
+        "pagar",
+        "cuenta",
+        "tarjeta"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "cash",
+          "efectivo"
+        ],
+        [
+          "receipt",
+          "recibo"
+        ],
+        [
+          "change",
+          "vuelto"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Are you ready to pay?",
+          "translation": "¿Ya puedes pagar?"
+        },
+        {
+          "who": "user",
+          "text": "Could I get the bill?",
+          "translation": "¿Me trae la cuenta?",
+          "accept": [
+            "Can I get the check?"
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Of course. Cash or card?",
+          "translation": "Claro. ¿En efectivo o con tarjeta?"
+        },
+        {
+          "who": "user",
+          "text": "By card, please.",
+          "translation": "Con tarjeta, por favor."
+        },
+        {
+          "who": "tutor",
+          "text": "Here's your receipt.",
+          "translation": "Aquí está su recibo."
+        },
+        {
+          "who": "user",
+          "text": "Thank you very much.",
+          "translation": "Muchas gracias."
+        }
+      ]
+    }
+  ]
+}

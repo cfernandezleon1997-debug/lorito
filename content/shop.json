@@ -1,0 +1,14 @@
+[
+  {"id":"hat-chullo","name":"Chullo andino","slot":"head","price":70},
+  {"id":"hat-cap-back","name":"Gorra hacia atrás","slot":"head","price":45},
+  {"id":"hat-crown","name":"Corona dorada","slot":"head","price":300},
+  {"id":"hat-straw","name":"Sombrero de paja","slot":"head","price":90},
+  {"id":"eyes-sunglasses","name":"Lentes de sol","slot":"eyes","price":60},
+  {"id":"eyes-round","name":"Lentes redondos","slot":"eyes","price":40},
+  {"id":"eyes-star","name":"Lentes de estrella","slot":"eyes","price":120},
+  {"id":"neck-scarf","name":"Bufanda tejida","slot":"neck","price":80},
+  {"id":"neck-bowtie","name":"Corbatín","slot":"neck","price":30},
+  {"id":"neck-medal","name":"Medalla dorada","slot":"neck","price":180},
+  {"id":"body-poncho","name":"Poncho","slot":"body","price":150},
+  {"id":"body-jersey","name":"Camiseta deportiva","slot":"body","price":110}
+]

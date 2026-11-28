@@ -1,0 +1,152 @@
+{
+  "id": "en-u3-l4",
+  "title": "Transporte y horarios",
+  "goal": "Consulta el horario, compra un boleto y ubica el andén.",
+  "unitId": "en-u3",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-train",
+      "term": "train",
+      "translation": "tren",
+      "example": "The next train leaves at six."
+    },
+    {
+      "id": "en-v-ticket",
+      "term": "ticket",
+      "translation": "boleto",
+      "example": "Can I get a ticket to Cusco?"
+    },
+    {
+      "id": "en-v-platform",
+      "term": "platform",
+      "translation": "andén",
+      "example": "Your train leaves from platform two."
+    },
+    {
+      "id": "en-v-leave",
+      "term": "leave",
+      "translation": "salir",
+      "example": "What time does it leave?"
+    },
+    {
+      "id": "en-v-bus-stop",
+      "term": "bus stop",
+      "translation": "paradero",
+      "example": "The bus stop is outside the station."
+    },
+    {
+      "id": "en-v-one-way",
+      "term": "one way",
+      "translation": "solo ida",
+      "example": "I'd like a one way ticket."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "The next train leaves at six.",
+      "translation": "El próximo tren sale a las seis."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Me da un boleto a Cusco?",
+      "answers": [
+        "Can I get a ticket to Cusco?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Your train leaves from platform two.",
+      "translation": "Su tren sale del andén dos."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿A qué hora sale?",
+      "answers": [
+        "What time does it leave?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "The bus stop is outside the station.",
+      "translation": "El paradero está fuera de la estación."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Quisiera un boleto solo de ida.",
+      "answers": [
+        "I'd like a one way ticket.",
+        "I would like a one-way ticket."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Can I get a ticket to Cusco?",
+      "translation": "¿Me da un boleto a Cusco?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "train",
+      "options": [
+        "tren",
+        "boleto",
+        "andén"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "leave",
+          "salir"
+        ],
+        [
+          "bus stop",
+          "paradero"
+        ],
+        [
+          "one way",
+          "solo ida"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Where are you headed?",
+          "translation": "¿A dónde vas?"
+        },
+        {
+          "who": "user",
+          "text": "Can I get a ticket to Cusco?",
+          "translation": "¿Me da un boleto a Cusco?"
+        },
+        {
+          "who": "tutor",
+          "text": "Sure. Your train leaves from platform two.",
+          "translation": "Claro. Su tren sale del andén dos."
+        },
+        {
+          "who": "user",
+          "text": "What time does it leave?",
+          "translation": "¿A qué hora sale?"
+        },
+        {
+          "who": "tutor",
+          "text": "The next train leaves at six.",
+          "translation": "El próximo tren sale a las seis."
+        },
+        {
+          "who": "user",
+          "text": "One way, please.",
+          "translation": "Solo de ida, por favor."
+        }
+      ]
+    }
+  ]
+}

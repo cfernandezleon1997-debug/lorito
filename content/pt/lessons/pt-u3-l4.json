@@ -1,0 +1,145 @@
+{
+  "id": "pt-u3-l4",
+  "title": "Fazendo compras",
+  "goal": "Pregunta por el precio y la ubicación de un producto.",
+  "unitId": "pt-u3",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-procurar",
+      "term": "procurar",
+      "translation": "buscar",
+      "example": "Você está procurando alguma coisa?"
+    },
+    {
+      "id": "pt-v-borracha",
+      "term": "borracha",
+      "translation": "borrador",
+      "example": "Estou procurando uma borracha para lápis."
+    },
+    {
+      "id": "pt-v-barato",
+      "term": "barato",
+      "translation": "barato",
+      "example": "Essa borracha é mais barata."
+    },
+    {
+      "id": "pt-v-custar",
+      "term": "custar",
+      "translation": "costar",
+      "example": "Quanto custa a borracha azul?"
+    },
+    {
+      "id": "pt-v-prateleira",
+      "term": "prateleira",
+      "translation": "estante",
+      "example": "Os cadernos ficam na prateleira de baixo."
+    },
+    {
+      "id": "pt-v-desconto",
+      "term": "desconto",
+      "translation": "descuento",
+      "example": "Tem desconto se eu levar dois?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Você está procurando alguma coisa?",
+      "translation": "¿Estás buscando algo?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Estoy buscando un borrador para lápiz.",
+      "answers": [
+        "Estou procurando uma borracha para lápis."
+      ],
+      "hint": "En una papelería, borracha es un borrador. La palabra también puede referirse al caucho."
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Essa borracha é mais barata.",
+      "translation": "Ese borrador es más barato."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Cuánto cuesta el borrador azul?",
+      "answers": [
+        "Quanto custa a borracha azul?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Os cadernos ficam na prateleira de baixo.",
+      "translation": "Los cuadernos están en el estante de abajo."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Hay descuento si llevo dos?",
+      "answers": [
+        "Tem desconto se eu levar dois?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Estoy buscando un borrador para lápiz.",
+      "answers": [
+        "Estou procurando uma borracha para lápis."
+      ],
+      "hint": "En una papelería, borracha es un borrador. La palabra también puede referirse al caucho."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "procurar",
+      "options": [
+        "buscar",
+        "borrador",
+        "barato"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "custar",
+          "costar"
+        ],
+        [
+          "prateleira",
+          "estante"
+        ],
+        [
+          "desconto",
+          "descuento"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você está procurando alguma coisa?",
+          "translation": "¿Estás buscando algo?"
+        },
+        {
+          "who": "user",
+          "text": "Estou procurando uma borracha para lápis.",
+          "translation": "Estoy buscando un borrador para lápiz."
+        },
+        {
+          "who": "tutor",
+          "text": "Essa borracha é mais barata.",
+          "translation": "Ese borrador es más barato."
+        },
+        {
+          "who": "user",
+          "text": "Quanto custa a borracha azul?",
+          "translation": "¿Cuánto cuesta el borrador azul?"
+        }
+      ]
+    }
+  ]
+}

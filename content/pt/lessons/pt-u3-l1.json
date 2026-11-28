@@ -1,0 +1,150 @@
+{
+  "id": "pt-u3-l1",
+  "title": "Minha rotina",
+  "goal": "Cuenta qué haces durante un día habitual.",
+  "unitId": "pt-u3",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-acordar",
+      "term": "acordar",
+      "translation": "despertarse",
+      "example": "Que horas você costuma acordar?"
+    },
+    {
+      "id": "pt-v-cedo",
+      "term": "cedo",
+      "translation": "temprano",
+      "example": "Eu acordo cedo durante a semana."
+    },
+    {
+      "id": "pt-v-trabalhar",
+      "term": "trabalhar",
+      "translation": "trabajar",
+      "example": "Você trabalha perto de casa?"
+    },
+    {
+      "id": "pt-v-oficina",
+      "term": "oficina",
+      "translation": "taller mecánico",
+      "example": "Eu trabalho numa oficina aqui perto."
+    },
+    {
+      "id": "pt-v-almocar",
+      "term": "almoçar",
+      "translation": "almorzar",
+      "example": "A gente almoça ao meio-dia."
+    },
+    {
+      "id": "pt-v-a-noite",
+      "term": "à noite",
+      "translation": "por la noche",
+      "example": "Eu estudo português à noite."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Que horas você costuma acordar?",
+      "translation": "¿A qué hora sueles despertarte?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Me despierto temprano entre semana.",
+      "answers": [
+        "Eu acordo cedo durante a semana.",
+        "Acordo cedo durante a semana."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você trabalha perto de casa?",
+      "translation": "¿Trabajas cerca de casa?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Trabajo en un taller mecánico aquí cerca.",
+      "answers": [
+        "Eu trabalho numa oficina aqui perto."
+      ],
+      "hint": "Oficina suele ser un taller. Una oficina de trabajo se llama escritório."
+    },
+    {
+      "type": "listen_repeat",
+      "text": "A gente almoça ao meio-dia.",
+      "translation": "Almorzamos al mediodía."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Estudio portugués por la noche.",
+      "answers": [
+        "Eu estudo português à noite.",
+        "Estudo português à noite."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu acordo cedo durante a semana.",
+      "translation": "Me despierto temprano entre semana.",
+      "accept": [
+        "Acordo cedo durante a semana."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "acordar",
+      "options": [
+        "despertarse",
+        "temprano",
+        "trabajar"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "oficina",
+          "taller mecánico"
+        ],
+        [
+          "almoçar",
+          "almorzar"
+        ],
+        [
+          "à noite",
+          "por la noche"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Que horas você costuma acordar?",
+          "translation": "¿A qué hora sueles despertarte?"
+        },
+        {
+          "who": "user",
+          "text": "Eu acordo cedo durante a semana.",
+          "translation": "Me despierto temprano entre semana.",
+          "accept": [
+            "Acordo cedo durante a semana."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Você trabalha perto de casa?",
+          "translation": "¿Trabajas cerca de casa?"
+        },
+        {
+          "who": "user",
+          "text": "Eu trabalho numa oficina aqui perto.",
+          "translation": "Trabajo en un taller mecánico aquí cerca."
+        }
+      ]
+    }
+  ]
+}
