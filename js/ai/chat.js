@@ -10,6 +10,8 @@ import { CONFIG } from "../../config.js";
 import { storage } from "../core/storage.js";
 import { canUseAi, getState, registerAiMessage } from "../core/state.js";
 import { todayLocal } from "../core/dates.js";
+// Autorización puntual de la dirección (PR #4, punto 1b): bus solo para observar el consentimiento.
+import { bus } from "../core/events.js";
 import {
   GEMINI_BASE_URL, buildGeminiBody, classifyGeminiError, extractGeminiText, parseJsonLoose,
   sanitizeReply, shouldSuppressRoast, withoutRoast,
@@ -230,6 +232,24 @@ function reserveLocalTurn() {
   };
 }
 
+/**
+ * Envíos sinceros en vuelo de TODAS las sesiones. Cada uno guarda si el consentimiento se revocó
+ * mientras esperaba respuesta: apagar sincereMode o perder ageConfirmed18 lo marca, y reactivar
+ * el modo después no lo desmarca. Así, reactivar solo habilita roasts en envíos nuevos.
+ * @type {Set<{ revoked: boolean }>}
+ */
+const sincereInFlight = new Set();
+
+function onConsentMaybeChanged() {
+  if (!sincereInFlight.size || effectivePersona("sincero") === "sincero") return;
+  for (const ticket of sincereInFlight) ticket.revoked = true;
+}
+// Un único par de listeners por módulo: crear o reiniciar sesiones no acumula suscripciones.
+// "settings:changed" cubre sincereMode; "state:changed" cubre profile (confirmación +18),
+// update() y resetAll().
+bus.on("settings:changed", onConsentMaybeChanged);
+bus.on("state:changed", onConsentMaybeChanged);
+
 /** Persona efectiva: la sincera exige edad confirmada, modo activo y que la sesión la pida. */
 function effectivePersona(requested) {
   const { profile, settings } = getState();
@@ -263,8 +283,13 @@ export function createChatSession({ lang, level, persona, topic }) {
     if (!text || text.length > maxChars) throw chatError("too_long", MESSAGES.too_long(maxChars));
 
     const release = reserveLocalTurn();
+    let ticket = null;
     try {
       const sentPersona = effectivePersona(persona);
+      if (sentPersona === "sincero") {
+        ticket = { revoked: false };
+        sincereInFlight.add(ticket);
+      }
       let messages = [...history, { role: "user", text }].slice(-MAX_HISTORY);
       while (messages.length && messages[0].role !== "user") messages = messages.slice(1);
       const request = { lang, level, persona: sentPersona, topic, messages };
@@ -276,7 +301,8 @@ export function createChatSession({ lang, level, persona, topic }) {
       // Revocación en vuelo: charla reiniciada, persona sincera ya no vigente o petición de parar
       // recibida mientras esta respuesta estaba en camino.
       const stale = sentEpoch !== epoch;
-      if (stale || roastStopped || effectivePersona(persona) !== "sincero") reply = withoutRoast(reply);
+      const revoked = ticket?.revoked === true || effectivePersona(persona) !== "sincero";
+      if (stale || roastStopped || revoked) reply = withoutRoast(reply);
 
       registerAiMessage();
       if (!stale) {
@@ -284,6 +310,7 @@ export function createChatSession({ lang, level, persona, topic }) {
       }
       return reply;
     } finally {
+      if (ticket) sincereInFlight.delete(ticket);
       release();
     }
   }

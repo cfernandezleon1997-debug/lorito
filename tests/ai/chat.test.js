@@ -6,6 +6,7 @@ const { CONFIG } = await import("../../config.js");
 const { storage } = await import("../../js/core/storage.js");
 const { confirmAge18, getState, resetAll, setSettings, update } = await import("../../js/core/state.js");
 const { todayLocal } = await import("../../js/core/dates.js");
+const { bus } = await import("../../js/core/events.js");
 const { buildGeminiBody, createChatSession, getClientId, MAX_HISTORY, REQUEST_TIMEOUT_MS } = await import("../../js/ai/chat.js");
 
 const PROXY = "https://proxy.test";
@@ -244,6 +245,76 @@ test("desactivar el modo sincero durante una respuesta elimina el roast", async 
   assert.equal(reply.roast_es, null);
   assert.equal(reply.mood, "sad");
   assert.equal(chat.history.length, 2);
+});
+
+test("apagar y reactivar el modo sincero en vuelo: esa respuesta sale sin roast; un envío nuevo sí puede tenerlo", async () => {
+  setup({ sincere: true });
+  const roast = "Asu mare, esa -s sobra, causa.";
+  const pending = deferred();
+  handler = call => (calls.length === 1 ? pending.promise : jsonResponse(200, okReply({ roast_es: roast, mood: "smug" })));
+  const chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+  const p = chat.send("I wants pizza");
+  await new Promise(r => setTimeout(r, 10));
+  assert.equal(calls[0].body.persona, "sincero");
+  setSettings({ sincereMode: false });
+  setSettings({ sincereMode: true });
+  assert.equal(getState().settings.sincereMode, true, "el modo vuelve a estar activo antes de la respuesta");
+  pending.resolve(jsonResponse(200, okReply({ roast_es: roast, mood: "smug" })));
+  const reply = await p;
+  assert.equal(reply.roast_es, null);
+  assert.equal(reply.mood, "sad", "mood amable (hay correcciones)");
+  // Historial y cuota se conservan: la respuesta era válida.
+  assert.deepEqual(chat.history, [{ role: "user", text: "I wants pizza" }, { role: "model", text: okReply().reply }]);
+  assert.equal(aiCount(), 1);
+  // Un envío nuevo con el consentimiento vigente sí recibe el roast.
+  const fresh = await chat.send("I wants juice");
+  assert.equal(fresh.roast_es, roast);
+  assert.equal(fresh.mood, "smug");
+  assert.equal(aiCount(), 2);
+  assert.equal(chat.history.length, 4);
+});
+
+test("perder y recuperar la confirmación +18 en vuelo también revoca ese envío", async () => {
+  setup({ sincere: true });
+  const roast = "Asu mare, esa -s sobra, causa.";
+  const pending = deferred();
+  handler = () => pending.promise.then(() => jsonResponse(200, okReply({ roast_es: roast, mood: "shock" })));
+  const a = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+  const b = createChatSession({ lang: "pt", level: "A1", persona: "sincero" });
+  const pa = a.send("I wants pizza");
+  const pb = b.send("Eu quer pizza");
+  await new Promise(r => setTimeout(r, 10));
+  update(draft => { draft.profile.ageConfirmed18 = false; });
+  update(draft => { draft.profile.ageConfirmed18 = true; });
+  const { profile, settings } = getState();
+  assert.ok(profile.ageConfirmed18 && settings.sincereMode);
+  pending.resolve();
+  for (const reply of [await pa, await pb]) {
+    assert.equal(reply.roast_es, null, "todas las sesiones en vuelo quedan revocadas");
+    assert.ok(["happy", "sad"].includes(reply.mood));
+  }
+  handler = () => jsonResponse(200, okReply({ roast_es: roast, mood: "shock" }));
+  assert.equal((await a.send("I wants juice")).roast_es, roast);
+  assert.equal(aiCount(), 3);
+});
+
+test("crear o reiniciar sesiones no registra listeners nuevos en el bus", async () => {
+  setup({ sincere: true });
+  const realOn = bus.on;
+  let registrations = 0;
+  bus.on = (...args) => { registrations += 1; return realOn.apply(bus, args); };
+  try {
+    handler = () => jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" }));
+    for (let i = 0; i < 50; i++) {
+      const chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+      chat.reset();
+      if (i % 10 === 0) await chat.send("Hello");
+      chat.reset();
+    }
+  } finally {
+    bus.on = realOn;
+  }
+  assert.equal(registrations, 0);
 });
 
 test("cambiar aiMode durante una respuesta: la respuesta en vuelo termina y el siguiente envío usa el modo nuevo", async () => {
