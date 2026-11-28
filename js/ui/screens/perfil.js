@@ -55,14 +55,36 @@ export async function render(container) {
       el("span", {}, "🇺🇸 Inglés (EE. UU.)"),
       el("strong", {}, `${enCompleted} / 15`)
     ),
-    el("div", { class: "progress-bar" }, el("div", { class: "progress-bar__fill", style: { width: `${Math.round((enCompleted / 15) * 100)}%` } })),
+    el(
+      "div",
+      {
+        class: "progress-bar",
+        role: "progressbar",
+        "aria-label": "Progreso en inglés",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": Math.round((enCompleted / 15) * 100),
+      },
+      el("div", { class: "progress-bar__fill", style: { width: `${Math.round((enCompleted / 15) * 100)}%` } })
+    ),
     el(
       "div",
       { class: "row-between", style: { marginTop: "6px" } },
       el("span", {}, "🇧🇷 Portugués (Brasil)"),
       el("strong", {}, `${ptCompleted} / 15`)
     ),
-    el("div", { class: "progress-bar" }, el("div", { class: "progress-bar__fill", style: { width: `${Math.round((ptCompleted / 15) * 100)}%` } }))
+    el(
+      "div",
+      {
+        class: "progress-bar",
+        role: "progressbar",
+        "aria-label": "Progreso en portugués",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": Math.round((ptCompleted / 15) * 100),
+      },
+      el("div", { class: "progress-bar__fill", style: { width: `${Math.round((ptCompleted / 15) * 100)}%` } })
+    )
   );
 
   // Calendario de últimos 30 días

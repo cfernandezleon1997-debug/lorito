@@ -165,7 +165,15 @@ export async function render(container, { lang, id }) {
       el("a", { class: "btn btn--ghost btn--sm", href: "#/ruta", "aria-label": "Salir de la lección" }, "✕"),
       el(
         "div",
-        { class: "progress-bar", style: { flex: "1" }, role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct },
+        {
+          class: "progress-bar",
+          style: { flex: "1" },
+          role: "progressbar",
+          "aria-label": "Progreso de la lección",
+          "aria-valuemin": 0,
+          "aria-valuemax": 100,
+          "aria-valuenow": pct,
+        },
         el("div", { class: "progress-bar__fill", style: { width: `${pct}%` } })
       ),
       el("span", { class: "muted small", style: { fontWeight: "800" } }, `${stepIndex + 1}/${lesson.steps.length}`)
@@ -379,7 +387,19 @@ export async function render(container, { lang, id }) {
                       "div",
                       { class: "notice notice--error stack-sm" },
                       el("strong", {}, "Permiso de micrófono denegado"),
-                      el("p", { class: "small", style: { marginBottom: "0" } }, "Para activarlo: toca el ícono de candado/ajustes junto a la URL del navegador → Permisos → Micrófono → Permitir, y recarga. También puedes practicar escribiendo.")
+                      el("p", { class: "small", style: { marginBottom: "0" } }, "Para activarlo: toca el ícono de candado/ajustes junto a la URL del navegador → Permisos → Micrófono → Permitir, y recarga. También puedes practicar escribiendo."),
+                      el(
+                        "button",
+                        {
+                          type: "button",
+                          class: "btn btn--secondary btn--sm",
+                          onClick: () => {
+                            keyboardMode = true;
+                            paintInputMode();
+                          },
+                        },
+                        "⌨️ Continuar escribiendo con teclado"
+                      )
                     )
                   );
                 } else if (code === "network") {

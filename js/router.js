@@ -98,6 +98,7 @@ function renderControlledError(host, title, message, ctaHref = "#/inicio", ctaLa
  */
 export function startRouter({ container, onRouteChange }) {
   async function handleRoute() {
+    if (location.hash === "#app-main") return;
     const seq = ++renderSeq;
     const { path, query } = parseHash();
     const state = deps.state.getState();

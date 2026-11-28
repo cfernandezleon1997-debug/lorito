@@ -6,7 +6,7 @@
  * - Network-only para proxy de IA, Gemini API y peticiones cross-origin o no-GET.
  */
 const CACHE_PREFIX = "lorito-static-";
-const CACHE_VERSION = "v3";
+const CACHE_VERSION = "v4";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const LESSON_IDS = (lang) => [

@@ -25,9 +25,9 @@
   --text-muted: #4C525A;
   --text-on-dark: #FFF8EC;
 
-  /* Semántica derivada con contraste accesible AA+ */
-  --primary: var(--rojo-guacamayo);
-  --primary-hover: #CC2B38;
+  /* Semántica derivada con contraste accesible AA+ (>= 4.5:1) */
+  --primary: #C91F2E;
+  --primary-hover: #A81724;
   --primary-text: #FFFFFF;
   --secondary: var(--selva);
   --secondary-hover: #0A2C2D;
@@ -79,8 +79,8 @@
     --text: #FFF8EC;
     --text-muted: #BFD0CE;
 
-    --primary: #F04B57;
-    --primary-hover: #FF626E;
+    --primary: #C91F2E;
+    --primary-hover: #DF2B3A;
     --secondary: #1E5D5F;
     --secondary-hover: #267375;
     --accent: #60A5FA;

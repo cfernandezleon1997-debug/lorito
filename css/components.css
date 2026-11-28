@@ -128,7 +128,7 @@
 }
 
 .btn--danger {
-  background: var(--miss);
+  background: var(--primary);
   color: #FFFFFF;
 }
 

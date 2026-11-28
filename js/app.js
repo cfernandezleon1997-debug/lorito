@@ -14,6 +14,7 @@ import { recordActivityDay } from "./ui/session.js";
 const headerEl = document.getElementById("app-header");
 const navEl = document.getElementById("app-nav");
 const mainEl = document.getElementById("app-main");
+const skipLink = document.getElementById("skip-link");
 const hdrStreak = document.getElementById("hdr-streak");
 const hdrCoins = document.getElementById("hdr-coins");
 const hdrLang = document.getElementById("hdr-lang");
@@ -135,6 +136,14 @@ async function bootstrap() {
   }
 
   updateHeader();
+
+  if (skipLink && mainEl) {
+    skipLink.addEventListener("click", (event) => {
+      event.preventDefault();
+      mainEl.focus();
+      mainEl.scrollIntoView({ block: "start" });
+    });
+  }
 
   if (hdrLang) {
     hdrLang.addEventListener("click", () => {

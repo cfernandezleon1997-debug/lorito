@@ -138,7 +138,14 @@ export async function render(container) {
     const root = el("section", { class: "stack" });
     const progress = el(
       "div",
-      { class: "progress-bar", role: "progressbar", "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": getProgressPct() },
+      {
+        class: "progress-bar",
+        role: "progressbar",
+        "aria-label": "Progreso del cuestionario de bienvenida",
+        "aria-valuemin": 0,
+        "aria-valuemax": 100,
+        "aria-valuenow": getProgressPct(),
+      },
       el("div", { class: "progress-bar__fill", style: { width: `${getProgressPct()}%` } })
     );
 

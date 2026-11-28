@@ -160,7 +160,18 @@ export async function render(container) {
           el("h1", { style: { fontSize: "1.25rem", marginBottom: "0" } }, "Repaso de tarjetas"),
           el("span", { class: "badge badge--accent" }, `${idx + 1}/${queue.length}`)
         ),
-        el("div", { class: "progress-bar" }, el("div", { class: "progress-bar__fill", style: { width: `${pct}%` } })),
+        el(
+          "div",
+          {
+            class: "progress-bar",
+            role: "progressbar",
+            "aria-label": "Progreso del repaso de tarjetas",
+            "aria-valuemin": 0,
+            "aria-valuemax": 100,
+            "aria-valuenow": pct,
+          },
+          el("div", { class: "progress-bar__fill", style: { width: `${pct}%` } })
+        ),
         cardBox,
         speakZone,
         flipped ? reviewButtons : el("p", { class: "muted small", style: { textAlign: "center" } }, "Di la palabra o voltea la tarjeta para calificarla.")
