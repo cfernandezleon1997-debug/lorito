@@ -11,6 +11,7 @@ const SLOT_ORDER = ["head", "eyes", "neck", "body"];
 
 export async function render(container) {
   const items = await deps.content.getShop();
+  if (!container.isConnected) return;
   let previewOverride = null; // { slot, itemId } para probar antes de comprar
 
   function paint() {

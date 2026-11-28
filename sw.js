@@ -1,12 +1,12 @@
 /**
  * Service Worker de Lorito (PWA con rutas relativas para soportar subruta, ej. /lorito/).
  * Estrategia:
- * - Precache de shell, módulos, feedback y recursos concretos de cursos.
+ * - Precache estricto de shell, módulos, cursos y recursos requeridos antes de activar.
  * - Cache-first para estáticos versionados del mismo origen.
  * - Network-only para proxy de IA, Gemini API y peticiones cross-origin o no-GET.
  */
 const CACHE_PREFIX = "lorito-static-";
-const CACHE_VERSION = "v1";
+const CACHE_VERSION = "v2";
 const CACHE_NAME = `${CACHE_PREFIX}${CACHE_VERSION}`;
 
 const LESSON_IDS = (lang) => [
@@ -15,7 +15,8 @@ const LESSON_IDS = (lang) => [
   `${lang}-u3-l1`, `${lang}-u3-l2`, `${lang}-u3-l3`, `${lang}-u3-l4`, `${lang}-u3-l5`,
 ];
 
-const PRECACHE_ASSETS = [
+// Recursos obligatorios: todos deben descargarse con HTTP 2xx antes de activar esta versión.
+const REQUIRED_PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./config.js",
@@ -31,6 +32,7 @@ const PRECACHE_ASSETS = [
   "./css/mascot.css",
   "./js/app.js",
   "./js/router.js",
+  "./js/ui/backup.js",
   "./js/ui/deps.js",
   "./js/ui/dom.js",
   "./js/ui/session.js",
@@ -63,6 +65,15 @@ const PRECACHE_ASSETS = [
   "./js/core/friends.js",
   "./js/core/leaderboard.js",
   "./js/core/leaderboard-firebase.js",
+  "./content/shop.json",
+  "./content/en/course.json",
+  "./content/pt/course.json",
+  ...LESSON_IDS("en").map((id) => `./content/en/lessons/${id}.json`),
+  ...LESSON_IDS("pt").map((id) => `./content/pt/lessons/${id}.json`),
+];
+
+// Pendientes de integración de Módulo B (PR #4): al unirse B en main, mover a REQUIRED_PRECACHE_ASSETS.
+const PENDING_MODULE_B_ASSETS = [
   "./js/speech/tts.js",
   "./js/speech/stt.js",
   "./js/ai/personas.js",
@@ -71,11 +82,6 @@ const PRECACHE_ASSETS = [
   "./js/feedback/filter.js",
   "./js/feedback/feedback.js",
   "./js/feedback/phrases.es.json",
-  "./content/shop.json",
-  "./content/en/course.json",
-  "./content/pt/course.json",
-  ...LESSON_IDS("en").map((id) => `./content/en/lessons/${id}.json`),
-  ...LESSON_IDS("pt").map((id) => `./content/pt/lessons/${id}.json`),
 ];
 
 function isNetworkOnlyRequest(request) {
@@ -92,16 +98,28 @@ self.addEventListener("install", (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE_NAME);
     const scope = self.registration.scope;
+
+    // Todos los recursos requeridos deben estar disponibles (HTTP 2xx) para instalar.
     await Promise.all(
-      PRECACHE_ASSETS.map(async (relPath) => {
+      REQUIRED_PRECACHE_ASSETS.map(async (relPath) => {
+        const url = new URL(relPath, scope).href;
+        const response = await fetch(new Request(url, { cache: "reload" }));
+        if (!response.ok) {
+          throw new Error(`Precache fallido (${response.status}): ${relPath}`);
+        }
+        await cache.put(url, response);
+      })
+    );
+
+    // Precache best-effort para archivos de Módulo B mientras no estén en main.
+    await Promise.all(
+      PENDING_MODULE_B_ASSETS.map(async (relPath) => {
         const url = new URL(relPath, scope).href;
         try {
           const response = await fetch(new Request(url, { cache: "reload" }));
-          if (response.ok) {
-            await cache.put(url, response);
-          }
+          if (response.ok) await cache.put(url, response);
         } catch {
-          // Si un módulo aún no existe en rama previa a integración, no aborta el resto.
+          // Módulo B aún no presente en esta rama borrador.
         }
       })
     );
@@ -137,7 +155,7 @@ self.addEventListener("fetch", (event) => {
     const cache = await caches.open(CACHE_NAME);
     const url = new URL(request.url);
 
-    // Ignorar query strings como ?mock=1 al buscar index.html o archivos estáticos
+    // Ignorar query strings como ?mock=1 al resolver estáticos locales precacheados
     const cleanUrl = `${url.origin}${url.pathname}`;
     const cached = await cache.match(request) || await cache.match(cleanUrl);
     if (cached) return cached;

@@ -15,9 +15,10 @@ export function destroy() {
 }
 
 export async function render(container) {
-  destroy();
+  let disposed = false;
 
   async function paint() {
+    if (disposed || !container.isConnected) return;
     const st = deps.state.getState();
     const lang = st.settings.targetLang;
     const today = deps.dates.todayLocal();
@@ -28,6 +29,7 @@ export async function render(container) {
       deps.content.loadCourse(lang).catch(() => null),
       deps.content.nextLesson(lang).catch(() => null),
     ]);
+    if (disposed || !container.isConnected) return;
 
     let nextTitle = null;
     if (next && course) {
@@ -137,9 +139,16 @@ export async function render(container) {
     container.append(heroCard, actions, extras);
   }
 
-  unsubscribe = deps.bus.on("settings:changed", () => {
+  const unsub = deps.bus.on("settings:changed", () => {
     paint();
   });
+  const cleanup = () => {
+    disposed = true;
+    unsub();
+    if (unsubscribe === cleanup) unsubscribe = null;
+  };
+  unsubscribe = cleanup;
 
   await paint();
+  return cleanup;
 }

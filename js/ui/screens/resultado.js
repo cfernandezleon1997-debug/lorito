@@ -43,6 +43,7 @@ export async function render(container) {
   });
 
   const next = await deps.content.nextLesson(result.lang).catch(() => null);
+  if (!container.isConnected) return;
 
   const mascotEl = el("div", { style: { display: "flex", justifyContent: "center" } });
   mountMascot(mascotEl, {

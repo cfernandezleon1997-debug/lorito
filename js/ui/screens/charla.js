@@ -32,14 +32,9 @@ const ERROR_TEXT = {
   too_long: "Tu mensaje es demasiado largo. Acórtalo e intenta de nuevo.",
 };
 
-let unsubSettings = null;
 let activeCleanup = null;
 
 export function destroy() {
-  deps.stt?.abort();
-  deps.tts?.stop();
-  if (typeof unsubSettings === "function") unsubSettings();
-  unsubSettings = null;
   if (typeof activeCleanup === "function") activeCleanup();
   activeCleanup = null;
 }
@@ -50,15 +45,13 @@ export async function render(container) {
   let topic = "libre";
   let session = null;
   let sessionParamsKey = "";
+  let sessionGen = 0;
   let messages = []; // { role: "user"|"model", text, reply_es?, corrections?, roast_es?, mood? }
   let sending = false;
   let listening = false;
   let disposed = false;
 
-  activeCleanup = () => {
-    disposed = true;
-    listening = false;
-  };
+  const isAlive = () => !disposed && container.isConnected;
 
   function getSessionParams() {
     const st = deps.state.getState();
@@ -74,6 +67,11 @@ export async function render(container) {
     const params = getSessionParams();
     const key = `${params.lang}|${params.level}|${params.persona}|${params.topic}`;
     if (forceReset || !session || key !== sessionParamsKey) {
+      sessionGen++;
+      sending = false;
+      listening = false;
+      deps.stt?.abort();
+      deps.tts?.stop();
       if (session) session.reset();
       session = deps.chat.createChatSession(params);
       sessionParamsKey = key;
@@ -96,8 +94,9 @@ export async function render(container) {
   }
 
   function paint() {
-    if (disposed) return;
+    if (!isAlive()) return;
     const params = ensureSession(false);
+    const paintGen = sessionGen;
     const st = deps.state.getState();
     const sincereNow = isSincereActive(st);
     const remaining = getRemainingQuota();
@@ -266,14 +265,24 @@ export async function render(container) {
       "aria-label": "Escribe tu mensaje para Pico",
       disabled: sending,
     });
+    const submitBtn = el("button", { type: "submit", class: "btn btn--primary", disabled: sending }, sending ? "…" : "Enviar");
+    let micBtn = null;
+
     const charCounter = el("span", { class: "muted small" }, `0/${maxChars}`);
     input.addEventListener("input", () => {
       charCounter.textContent = `${input.value.length}/${maxChars}`;
     });
 
+    function syncComposerDisabled(isBusy) {
+      input.disabled = isBusy;
+      submitBtn.disabled = isBusy;
+      submitBtn.textContent = isBusy ? "…" : "Enviar";
+      if (micBtn) micBtn.disabled = isBusy;
+    }
+
     async function sendUserText(rawText) {
       const text = rawText.trim();
-      if (!text || sending || disposed) return;
+      if (!text || sending || !isAlive() || paintGen !== sessionGen) return;
       if (text.length > maxChars) {
         clear(errorRegion);
         errorRegion.append(el("div", { class: "notice notice--error" }, ERROR_TEXT.too_long));
@@ -282,12 +291,13 @@ export async function render(container) {
 
       clear(errorRegion);
       sending = true;
-      input.disabled = true;
+      syncComposerDisabled(true);
       const activeSession = session;
+      const myGen = sessionGen;
 
       try {
         const reply = await activeSession.send(text);
-        if (disposed || activeSession !== session) return;
+        if (!isAlive() || myGen !== sessionGen || activeSession !== session) return;
         const latestState = deps.state.getState();
         const safeRoast = isSincereActive(latestState) ? (reply.roast_es || null) : null;
 
@@ -304,13 +314,13 @@ export async function render(container) {
         sending = false;
         paint();
 
-        if (latestState.settings.soundOn && deps.tts.isTTSSupported() && reply.reply) {
+        if (isAlive() && myGen === sessionGen && latestState.settings.soundOn && deps.tts.isTTSSupported() && reply.reply) {
           deps.tts.speak(reply.reply, { lang: params.lang }).catch(() => {});
         }
       } catch (err) {
-        if (disposed) return;
+        if (!isAlive() || myGen !== sessionGen || activeSession !== session) return;
         sending = false;
-        input.disabled = false;
+        syncComposerDisabled(false);
         clear(errorRegion);
         const code = err?.code;
         const msg = err?.message_es || ERROR_TEXT[code] || "No pudimos conectar con Pico. Intenta de nuevo.";
@@ -327,6 +337,53 @@ export async function render(container) {
       }
     }
 
+    if (deps.stt.isSTTSupported()) {
+      micBtn = el(
+        "button",
+        {
+          type: "button",
+          class: "btn btn--secondary",
+          "aria-label": "Dictar mensaje por voz",
+          disabled: sending,
+          onClick: async () => {
+            if (listening || sending || !isAlive() || paintGen !== sessionGen) return;
+            const myGen = sessionGen;
+            listening = true;
+            deps.tts.stop();
+            clear(errorRegion);
+            mascotCtrl.setMood("listening");
+            try {
+              const res = await deps.stt.listen({
+                lang: params.lang,
+                maxMs: 8000,
+                onInterim: (partial) => {
+                  if (!isAlive() || myGen !== sessionGen) return;
+                  input.value = partial.slice(0, maxChars);
+                  charCounter.textContent = `${input.value.length}/${maxChars}`;
+                },
+              });
+              if (!isAlive() || myGen !== sessionGen) return;
+              listening = false;
+              if (res?.transcript) {
+                input.value = "";
+                charCounter.textContent = `0/${maxChars}`;
+                await sendUserText(res.transcript);
+              }
+            } catch (err) {
+              if (!isAlive() || myGen !== sessionGen || err?.code === "aborted") return;
+              const errMsg = err?.code === "not-allowed"
+                ? "Permiso de micrófono denegado. Puedes escribir tu mensaje abajo."
+                : (err?.message || "No se pudo escuchar el micrófono.");
+              errorRegion.append(el("div", { class: "notice notice--warn small" }, errMsg));
+            } finally {
+              if (myGen === sessionGen) listening = false;
+            }
+          },
+        },
+        createMicIcon(22)
+      );
+    }
+
     const form = el(
       "form",
       {
@@ -339,51 +396,7 @@ export async function render(container) {
           sendUserText(val);
         },
       },
-      el(
-        "div",
-        { class: "chat-composer" },
-        deps.stt.isSTTSupported()
-          ? el(
-              "button",
-              {
-                type: "button",
-                class: "btn btn--secondary",
-                "aria-label": "Dictar mensaje por voz",
-                disabled: sending,
-                onClick: async () => {
-                  if (listening || sending) return;
-                  listening = true;
-                  deps.tts.stop();
-                  clear(errorRegion);
-                  mascotCtrl.setMood("listening");
-                  try {
-                    const res = await deps.stt.listen({
-                      lang: params.lang,
-                      maxMs: 8000,
-                      onInterim: (partial) => {
-                        input.value = partial.slice(0, maxChars);
-                        charCounter.textContent = `${input.value.length}/${maxChars}`;
-                      },
-                    });
-                    if (res?.transcript) {
-                      await sendUserText(res.transcript);
-                    }
-                  } catch (err) {
-                    const errMsg = err?.code === "not-allowed"
-                      ? "Permiso de micrófono denegado. Puedes escribir tu mensaje abajo."
-                      : (err?.message || "No se pudo escuchar el micrófono.");
-                    errorRegion.append(el("div", { class: "notice notice--warn small" }, errMsg));
-                  } finally {
-                    listening = false;
-                  }
-                },
-              },
-              createMicIcon(22)
-            )
-          : null,
-        input,
-        el("button", { type: "submit", class: "btn btn--primary", disabled: sending }, sending ? "…" : "Enviar")
-      ),
+      el("div", { class: "chat-composer" }, micBtn, input, submitBtn),
       el(
         "div",
         { class: "row-between" },
@@ -413,7 +426,8 @@ export async function render(container) {
     feed.scrollTop = feed.scrollHeight;
   }
 
-  unsubSettings = deps.bus.on("settings:changed", () => {
+  const unsubSettings = deps.bus.on("settings:changed", () => {
+    if (!isAlive()) return;
     const prevKey = sessionParamsKey;
     ensureSession(false);
     if (prevKey !== sessionParamsKey) {
@@ -421,5 +435,19 @@ export async function render(container) {
     }
   });
 
+  const cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    sessionGen++;
+    sending = false;
+    listening = false;
+    deps.stt?.abort();
+    deps.tts?.stop();
+    unsubSettings();
+    if (activeCleanup === cleanup) activeCleanup = null;
+  };
+  activeCleanup = cleanup;
+
   paint();
+  return cleanup;
 }

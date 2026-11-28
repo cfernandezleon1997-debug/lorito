@@ -13,12 +13,14 @@ export function destroy() {
 }
 
 export async function render(container) {
-  destroy();
+  let disposed = false;
 
   async function paint() {
+    if (disposed || !container.isConnected) return;
     const st = deps.state.getState();
     const lang = st.settings.targetLang;
     const course = await deps.content.loadCourse(lang);
+    if (disposed || !container.isConnected) return;
     const prog = st.progress[lang] ?? {};
 
     const a1Complete = course.units
@@ -126,9 +128,16 @@ export async function render(container) {
     container.append(root);
   }
 
-  unsubscribe = deps.bus.on("settings:changed", () => {
+  const unsub = deps.bus.on("settings:changed", () => {
     paint();
   });
+  const cleanup = () => {
+    disposed = true;
+    unsub();
+    if (unsubscribe === cleanup) unsubscribe = null;
+  };
+  unsubscribe = cleanup;
 
   await paint();
+  return cleanup;
 }

@@ -38,7 +38,11 @@ Este PR se abre en **borrador (`draft`)** porque el **Módulo B (`feat/voice-ai`
 
 ---
 
-## Bugs detectados y corregidos durante QA propio de Módulo C
+## Bugs detectados y corregidos durante QA propio y revisión preliminar de PR #6
 
 1. **`#/sin-filtro` y `#/charla`**: llamadas a `Element.prototype.append()` con arreglos o `null` producían `[object HTMLLabelElement]...` y un nodo de texto literal `"null"`. Corregido usando `append` solo con nodos válidos y re-verificado en navegador (`0` errores).
 2. **Contraste de `.badge--sun` sobre `.card--highlight` (`#/perfil`, `#/inicio`, `#/tienda`)**: texto oscuro sobre fondo translúcido en tarjeta verde selva. Corregido en `css/components.css` usando fondo sólido `--amarillo-sol` con texto `--tinta`.
+3. **Charla con respuesta pendiente (`js/ui/screens/charla.js`)**: al reiniciar charla, cambiar tema o ajustes con `send()` en vuelo, `sending` podía quedar en `true` y un error tardío podía alterar la nueva sesión. Corregido con contador de generación `sessionGen`, reinicio de `sending`/`listening` + `stt.abort()`/`tts.stop()` en `ensureSession()` y guardas de generación en `try`/`catch`/dictado.
+4. **Router con cargas asíncronas obsoletas y rutas malformadas (`js/router.js` y pantallas asíncronas)**: cada navegación monta ahora un host DOM aislado y cada pantalla asíncrona verifica `container.isConnected` tras sus `await`, evitando que una respuesta tardía (p. ej. `en-u1-l1.json`) sobrescriba la pantalla vigente o ejecute limpieza sobre otra instancia. Además, `decodeURIComponent` está protegido con `try/catch` para mostrar una salida controlada ante escapes inválidos como `#/leccion/en/%ZZ`.
+5. **Registro del Service Worker tras `await` (`js/app.js` y `sw.js`)**: `registerServiceWorker()` ahora registra de inmediato si `document.readyState === "complete"` (y solo espera `load` si aún no ocurrió). `sw.js` (`lorito-static-v2`) separa `REQUIRED_PRECACHE_ASSETS` (precache estricto que aborta la instalación si falla cualquier recurso requerido) de `PENDING_MODULE_B_ASSETS` (que se moverán a obligatorios al integrarse PR #4).
+6. **Validación anidada en importación JSON (`js/ui/backup.js` y `js/ui/screens/ajustes.js`)**: se validan todas las estructuras anidadas (`friends`, `progress`, `inventory`, `flashcards`, `xp`, `streak`, `aiUsage`, `dailyGoal`, `profile`, `settings`), rechazando entradas corruptas como `friends: [null]` sin modificar el estado y limpiando `ownApiKey` + consentimiento `+18` al importar respaldos válidos.

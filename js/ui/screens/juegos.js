@@ -44,15 +44,26 @@ function calcCoins(ratio) {
 }
 
 export async function render(container, { tipo } = {}) {
-  destroy();
-
   const st = deps.state.getState();
   const lang = st.settings.targetLang;
   const vocab = await loadCompletedVocab(lang);
+  if (!container.isConnected) return;
 
-  unsubSettings = deps.bus.on("settings:changed", () => {
-    render(container, { tipo });
+  let disposed = false;
+  let localTimerCleanup = null;
+  const unsub = deps.bus.on("settings:changed", () => {
+    if (!disposed && container.isConnected) render(container, { tipo });
   });
+  const cleanup = () => {
+    disposed = true;
+    deps.stt?.abort();
+    deps.tts?.stop();
+    if (typeof localTimerCleanup === "function") localTimerCleanup();
+    localTimerCleanup = null;
+    unsub();
+    if (unsubSettings === cleanup) unsubSettings = null;
+  };
+  unsubSettings = cleanup;
 
   clear(container);
 
@@ -67,7 +78,7 @@ export async function render(container, { tipo } = {}) {
         el("a", { class: "btn btn--primary btn--block", href: "#/ruta" }, "Ir a la Ruta")
       )
     );
-    return;
+    return cleanup;
   }
 
   if (!tipo) {
@@ -97,7 +108,7 @@ export async function render(container, { tipo } = {}) {
         )
       )
     );
-    return;
+    return cleanup;
   }
 
   let rewarded = false;
@@ -140,7 +151,8 @@ export async function render(container, { tipo } = {}) {
       }
     }, 1000);
 
-    activeCleanup = () => clearInterval(timerId);
+    localTimerCleanup = () => clearInterval(timerId);
+    activeCleanup = localTimerCleanup;
 
     function paintRayo() {
       clear(container);
@@ -513,4 +525,5 @@ export async function render(container, { tipo } = {}) {
       el("div", { class: "card stack" }, el("h1", {}, "Juego no encontrado"), el("a", { class: "btn btn--primary", href: "#/juegos" }, "Volver a Juegos"))
     );
   }
+  return cleanup;
 }

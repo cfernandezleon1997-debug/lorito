@@ -1,7 +1,9 @@
 /**
  * Router por hash de Lorito (#/...).
  * Soporta parámetros (:lang, :id, :tipo), query string (?add=...),
- * redirección a #/bienvenida si onboardingDone es false e invocación de destroy().
+ * redirección a #/bienvenida si onboardingDone es false, aislamiento de contenedor
+ * ante renders asíncronos obsoletos, manejo seguro de escapes URI inválidos e
+ * invocación de destroy() al salir.
  */
 import { clear } from "./ui/dom.js";
 import { deps } from "./ui/deps.js";
@@ -38,14 +40,20 @@ export function navigate(hash) {
   }
 }
 
-/** Parsea el hash actual en { path, query }. */
+/** Parsea el hash actual en { path, query }. Nunca lanza por escapes malformados. */
 export function parseHash(rawHash = location.hash) {
-  const cleaned = (rawHash || "").replace(/^#/, "");
+  const cleaned = String(rawHash || "").replace(/^#/, "");
   const qIndex = cleaned.indexOf("?");
   const rawPath = qIndex >= 0 ? cleaned.slice(0, qIndex) : cleaned;
   const rawQuery = qIndex >= 0 ? cleaned.slice(qIndex + 1) : "";
   const path = rawPath ? (rawPath.startsWith("/") ? rawPath : `/${rawPath}`) : "/inicio";
-  return { path, query: new URLSearchParams(rawQuery) };
+  let query;
+  try {
+    query = new URLSearchParams(rawQuery);
+  } catch {
+    query = new URLSearchParams();
+  }
+  return { path, query };
 }
 
 function matchRoute(path) {
@@ -54,13 +62,34 @@ function matchRoute(path) {
     if (!match) continue;
     const params = {};
     if (route.keys) {
-      route.keys.forEach((key, index) => {
-        params[key] = decodeURIComponent(match[index + 1] ?? "");
-      });
+      for (let index = 0; index < route.keys.length; index++) {
+        const key = route.keys[index];
+        try {
+          params[key] = decodeURIComponent(match[index + 1] ?? "");
+        } catch {
+          return { invalidUri: true };
+        }
+      }
     }
     return { route, params };
   }
   return null;
+}
+
+function renderControlledError(host, title, message, ctaHref = "#/inicio", ctaLabel = "Volver al inicio") {
+  clear(host);
+  const box = document.createElement("div");
+  box.className = "card notice--error stack";
+  const h = document.createElement("h1");
+  h.textContent = title;
+  const p = document.createElement("p");
+  p.textContent = message;
+  const a = document.createElement("a");
+  a.className = "btn btn--primary";
+  a.href = ctaHref;
+  a.textContent = ctaLabel;
+  box.append(h, p, a);
+  host.appendChild(box);
 }
 
 /**
@@ -82,18 +111,39 @@ export function startRouter({ container, onRouteChange }) {
     }
 
     const matched = matchRoute(path);
-    if (!matched) {
-      navigate(state.onboardingDone ? "#/inicio" : "#/bienvenida");
-      return;
-    }
 
     if (typeof currentDestroy === "function") {
+      const prevDestroy = currentDestroy;
+      currentDestroy = null;
       try {
-        currentDestroy();
+        prevDestroy();
       } catch (err) {
         console.error("Error en destroy() de pantalla:", err);
       }
-      currentDestroy = null;
+    }
+
+    if (matched?.invalidUri) {
+      currentRoute = "error";
+      if (typeof onRouteChange === "function") {
+        onRouteChange({ name: "error", hideChrome: false, hideNav: false, study: false });
+      }
+      clear(container);
+      const host = document.createElement("div");
+      host.className = "stack";
+      container.appendChild(host);
+      renderControlledError(
+        host,
+        "Dirección no válida",
+        "El enlace tiene caracteres mal codificados y no se puede abrir.",
+        state.onboardingDone ? "#/inicio" : "#/bienvenida",
+        state.onboardingDone ? "Volver al inicio" : "Ir a bienvenida"
+      );
+      return;
+    }
+
+    if (!matched) {
+      navigate(state.onboardingDone ? "#/inicio" : "#/bienvenida");
+      return;
     }
 
     const { route, params } = matched;
@@ -108,38 +158,47 @@ export function startRouter({ container, onRouteChange }) {
       });
     }
 
+    // Cada activación recibe un host aislado: si llega otra navegación mientras un
+    // render asíncrono sigue en curso, este host queda desconectado y nunca puede
+    // limpiar ni sobrescribir la pantalla vigente.
     clear(container);
+    const screenHost = document.createElement("div");
+    screenHost.className = "stack";
+    container.appendChild(screenHost);
 
     try {
       const screenMod = await route.loader();
-      if (seq !== renderSeq) return;
-      const maybeCleanup = await screenMod.render(container, { ...params, query });
-      if (seq !== renderSeq) {
-        if (typeof screenMod.destroy === "function") screenMod.destroy();
-        else if (typeof maybeCleanup === "function") maybeCleanup();
+      if (seq !== renderSeq || !screenHost.isConnected) return;
+
+      const instanceCleanup = await screenMod.render(screenHost, { ...params, query });
+
+      if (seq !== renderSeq || !screenHost.isConnected) {
+        // Solo ejecuta limpieza de instancia (si existe); jamás invoca screenMod.destroy()
+        // global para no afectar una pantalla nueva ya montada.
+        if (typeof instanceCleanup === "function") {
+          try {
+            instanceCleanup();
+          } catch (err) {
+            console.error("Error en limpieza de render obsoleto:", err);
+          }
+        }
         return;
       }
-      currentDestroy = typeof screenMod.destroy === "function"
-        ? screenMod.destroy
-        : (typeof maybeCleanup === "function" ? maybeCleanup : null);
+
+      currentDestroy = typeof instanceCleanup === "function"
+        ? instanceCleanup
+        : (typeof screenMod.destroy === "function" ? screenMod.destroy : null);
+
       container.scrollTop = 0;
       window.scrollTo(0, 0);
     } catch (err) {
-      if (seq !== renderSeq) return;
+      if (seq !== renderSeq || !screenHost.isConnected) return;
       console.error("Error al renderizar pantalla:", err);
-      clear(container);
-      const box = document.createElement("div");
-      box.className = "card notice--error stack";
-      const h = document.createElement("h2");
-      h.textContent = "No pudimos abrir esta pantalla";
-      const p = document.createElement("p");
-      p.textContent = err?.message || "Ocurrió un error inesperado.";
-      const a = document.createElement("a");
-      a.className = "btn btn--primary";
-      a.href = "#/inicio";
-      a.textContent = "Volver al inicio";
-      box.append(h, p, a);
-      container.appendChild(box);
+      renderControlledError(
+        screenHost,
+        "No pudimos abrir esta pantalla",
+        err?.message || "Ocurrió un error inesperado."
+      );
     }
   }
 
@@ -147,6 +206,7 @@ export function startRouter({ container, onRouteChange }) {
   handleRoute();
 
   return () => {
+    renderSeq++;
     window.removeEventListener("hashchange", handleRoute);
     if (typeof currentDestroy === "function") currentDestroy();
     currentDestroy = null;

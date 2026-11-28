@@ -7,38 +7,32 @@
 import { clear, el, isSincereActive, showToast } from "../dom.js";
 import { deps } from "../deps.js";
 import { navigate } from "../../router.js";
+import { prepareExportState, validateAndSanitizeBackup } from "../backup.js";
 
-function validateImportedState(data) {
-  if (!data || typeof data !== "object" || Array.isArray(data)) return "El archivo no es un objeto JSON válido.";
-  if (data.version !== 1) return "Versión de respaldo incompatible (se requiere version: 1).";
-  if (typeof data.onboardingDone !== "boolean") return "Falta el campo onboardingDone.";
-  if (!data.profile || typeof data.profile !== "object" || typeof data.profile.friendCode !== "string") {
-    return "Estructura de perfil inválida.";
-  }
-  if (!data.settings || typeof data.settings !== "object") return "Estructura de ajustes inválida.";
-  if (!data.progress || typeof data.progress !== "object" || !data.progress.en || !data.progress.pt) {
-    return "Estructura de progreso inválida.";
-  }
-  if (!data.xp || typeof data.xp.total !== "number") return "Estructura de XP inválida.";
-  if (typeof data.coins !== "number" || !Number.isFinite(data.coins)) return "Saldo de monedas inválido.";
-  if (!data.streak || typeof data.streak.current !== "number") return "Estructura de racha inválida.";
-  if (!data.inventory || !Array.isArray(data.inventory.owned) || !data.inventory.equipped) {
-    return "Estructura de inventario inválida.";
-  }
-  if (!Array.isArray(data.friends)) return "Lista de amigos inválida.";
-  return null;
-}
+let activeCleanup = null;
 
 export function destroy() {
-  deps.tts?.stop();
+  if (typeof activeCleanup === "function") activeCleanup();
+  activeCleanup = null;
 }
 
 export async function render(container) {
+  destroy();
   let confirmResetStep = false;
   let testingAi = false;
   let aiTestMsg = "";
+  let disposed = false;
+
+  const isAlive = () => !disposed && container.isConnected;
+  const cleanup = () => {
+    disposed = true;
+    deps.tts?.stop();
+    if (activeCleanup === cleanup) activeCleanup = null;
+  };
+  activeCleanup = cleanup;
 
   function paint() {
+    if (!isAlive()) return;
     const st = deps.state.getState();
     const s = st.settings;
     const voicesEn = deps.tts.isTTSSupported() ? deps.tts.listVoices("en") : [];
@@ -319,68 +313,15 @@ export async function render(container) {
         try {
           const text = await file.text();
           const parsed = JSON.parse(text);
-          const errMsg = validateImportedState(parsed);
-          if (errMsg) {
-            showToast(`Importación rechazada: ${errMsg}`);
+          const result = validateAndSanitizeBackup(parsed, { isValidCode: deps.friends.isValidCode });
+          if (!result.ok) {
+            showToast(`Importación rechazada: ${result.error}`);
             fileInput.value = "";
             return;
           }
-          // Limpiar credenciales importadas y exigir consentimiento actual para Sin Filtro
+          // Persiste respaldo sanitizado (sin ownApiKey y exigiendo nuevo consentimiento +18)
           deps.state.update((draft) => {
-            draft.version = 1;
-            draft.onboardingDone = Boolean(parsed.onboardingDone);
-            draft.profile = {
-              name: String(parsed.profile.name ?? "").slice(0, 20),
-              friendCode: String(parsed.profile.friendCode),
-              createdAt: parsed.profile.createdAt || draft.profile.createdAt,
-              ageConfirmed18: false,
-              ageConfirmedAt: null,
-            };
-            draft.settings = {
-              targetLang: parsed.settings.targetLang === "pt" ? "pt" : "en",
-              level: parsed.settings.level === "A2" ? "A2" : "A1",
-              goal: ["viaje", "trabajo", "estudios", "conversar", "diversion"].includes(parsed.settings.goal)
-                ? parsed.settings.goal
-                : "conversar",
-              dailyMinutes: [5, 10, 15, 20].includes(Number(parsed.settings.dailyMinutes))
-                ? Number(parsed.settings.dailyMinutes)
-                : 10,
-              sincereMode: false,
-              ttsRate: Number.isFinite(Number(parsed.settings.ttsRate)) ? Number(parsed.settings.ttsRate) : 0.9,
-              voiceURI: {
-                en: parsed.settings.voiceURI?.en ?? null,
-                pt: parsed.settings.voiceURI?.pt ?? null,
-              },
-              aiMode: ["proxy", "ownKey", "off"].includes(parsed.settings.aiMode) ? parsed.settings.aiMode : "proxy",
-              ownApiKey: "",
-              soundOn: parsed.settings.soundOn !== false,
-            };
-            draft.progress = { en: parsed.progress.en || {}, pt: parsed.progress.pt || {} };
-            draft.xp = {
-              total: Number(parsed.xp.total) || 0,
-              weekId: String(parsed.xp.weekId || draft.xp.weekId),
-              weekly: Number(parsed.xp.weekly) || 0,
-            };
-            draft.coins = Math.max(0, Math.floor(parsed.coins));
-            draft.streak = {
-              current: Number(parsed.streak.current) || 0,
-              best: Number(parsed.streak.best) || 0,
-              lastActiveDate: parsed.streak.lastActiveDate ?? null,
-              freezes: Number(parsed.streak.freezes) || 0,
-            };
-            draft.inventory = {
-              owned: Array.isArray(parsed.inventory.owned) ? parsed.inventory.owned.filter((x) => typeof x === "string") : [],
-              equipped: {
-                head: parsed.inventory.equipped?.head ?? null,
-                eyes: parsed.inventory.equipped?.eyes ?? null,
-                neck: parsed.inventory.equipped?.neck ?? null,
-                body: parsed.inventory.equipped?.body ?? null,
-              },
-            };
-            draft.friends = parsed.friends;
-            draft.flashcards = parsed.flashcards && typeof parsed.flashcards === "object" ? parsed.flashcards : {};
-            draft.aiUsage = parsed.aiUsage && typeof parsed.aiUsage === "object" ? parsed.aiUsage : { date: null, count: 0 };
-            draft.dailyGoal = parsed.dailyGoal && typeof parsed.dailyGoal === "object" ? parsed.dailyGoal : { date: null, minutes: 0 };
+            Object.assign(draft, result.state);
           });
           showToast("Progreso importado. Las claves y el permiso +18 se limpiaron por seguridad.");
           paint();
@@ -407,9 +348,7 @@ export async function render(container) {
             class: "btn btn--outline",
             style: { flex: "1" },
             onClick: () => {
-              const snapshot = deps.state.getState();
-              // Omitir ownApiKey de la exportación
-              if (snapshot.settings) delete snapshot.settings.ownApiKey;
+              const snapshot = prepareExportState(deps.state.getState());
               const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: "application/json" });
               const url = URL.createObjectURL(blob);
               const a = el("a", { href: url, download: `lorito-respaldo-${deps.dates.todayLocal()}.json` });
@@ -490,4 +429,5 @@ export async function render(container) {
   }
 
   paint();
+  return cleanup;
 }

@@ -50,12 +50,11 @@ function shuffleArray(arr) {
 }
 
 export async function render(container, { lang, id }) {
-  destroy();
-
   let lesson;
   try {
     lesson = await deps.content.getLesson(lang, id);
   } catch (err) {
+    if (!container.isConnected) return;
     clear(container);
     container.append(
       el(
@@ -69,6 +68,8 @@ export async function render(container, { lang, id }) {
     return;
   }
 
+  if (!container.isConnected) return;
+
   let stepIndex = 0;
   let completed = false;
   let disposed = false;
@@ -77,10 +78,15 @@ export async function render(container, { lang, id }) {
   const promptScores = [];
   const missedWordsSet = new Set();
 
-  activeDestroy = () => {
+  const cleanup = () => {
+    if (disposed) return;
     disposed = true;
     listening = false;
+    deps.stt?.abort();
+    deps.tts?.stop();
+    if (activeDestroy === cleanup) activeDestroy = null;
   };
+  activeDestroy = cleanup;
 
   function finishLesson() {
     if (completed || disposed) return;
@@ -117,7 +123,7 @@ export async function render(container, { lang, id }) {
   }
 
   function paintStep() {
-    if (disposed) return;
+    if (disposed || !container.isConnected) return;
     clear(container);
     deps.stt.abort();
     deps.tts.stop();
@@ -663,4 +669,5 @@ export async function render(container, { lang, id }) {
   }
 
   paintStep();
+  return cleanup;
 }

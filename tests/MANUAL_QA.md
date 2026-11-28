@@ -50,6 +50,12 @@
 - [ ] **Instalación PWA en Android (Chrome) e iPhone (Safari)**: No ejecutable en entorno Linux headless; pendiente prueba en dispositivos físicos.
 - [ ] **Lighthouse Accesibilidad ≥ 90 (e informe PWA)**: `lighthouse` CLI no está instalado en este entorno; pendiente ejecutar en Chrome DevTools / CI tras integración final.
 
+### Correcciones verificadas de la revisión preliminar de PR #6 (bajo `/lorito/?mock=1`)
+- [x] **Charla (`#/charla`) — reinicio / cambio de tema con envío pendiente y salida en dictado**: Pulsar `↻ Reiniciar charla` o cambiar de tema con una respuesta en vuelo deja la nueva sesión lista para enviar (compositor habilitado), descarta respuestas/errores tardíos de la sesión previa y salir durante dictado STT o TTS no deja errores de consola.
+- [x] **Router (`js/router.js`) — render asíncrono obsoleto y escapes URI inválidos**: Retrasando `en-u1-l1.json` 1,5 s y navegando de `#/leccion/en/en-u1-l1` a `#/perfil` en < 300 ms, `#/perfil` permanece intacto tras llegar la respuesta tardía; navegar a `#/leccion/en/%ZZ` muestra vista de error controlada (`Dirección no válida`) con 0 errores no capturados.
+- [x] **Registro del Service Worker (`js/app.js`)**: Soporta tanto `document.readyState === "complete"` (cuando `load` ya ocurrió durante los `await` del arranque) como el evento `load` pendiente; `sw.js` (`lorito-static-v2`) exige HTTP 2xx en todos los recursos obligatorios antes de activar.
+- [x] **Importación JSON con validación anidada (`js/ui/backup.js` + `#/ajustes`)**: Un respaldo con `friends: [null]` es rechazado sin alterar el estado ni romper `#/amigos`; un respaldo válido importa el progreso, limpia `ownApiKey` y reinicia el consentimiento `+18` (`sincereMode: false`, `ageConfirmed18: false`).
+
 ---
 
 ## Matriz de compatibilidad observada

@@ -63,6 +63,7 @@ export async function render(container, { query } = {}) {
     const shareUrl = `${baseUrl}#/amigos?add=${encoded}`;
 
     const board = await deps.leaderboard.getLeaderboard();
+    if (!container.isConnected) return;
 
     clear(container);
     const root = el("section", { class: "stack" });

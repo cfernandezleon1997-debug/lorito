@@ -97,7 +97,7 @@ function registerServiceWorker() {
     };
   }
 
-  window.addEventListener("load", () => {
+  const doRegister = () => {
     navigator.serviceWorker.register("./sw.js", { scope: "./" })
       .then((reg) => {
         if (reg.waiting) showUpdateBanner(reg.waiting);
@@ -114,7 +114,13 @@ function registerServiceWorker() {
       .catch(() => {
         // El registro puede fallar en entornos no seguros; la app sigue operando.
       });
-  });
+  };
+
+  if (document.readyState === "complete") {
+    doRegister();
+  } else {
+    window.addEventListener("load", doRegister, { once: true });
+  }
 }
 
 async function bootstrap() {
