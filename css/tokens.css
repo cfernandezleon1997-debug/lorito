@@ -1,0 +1,103 @@
+/* Lorito — Tokens de diseño "Selva al atardecer" */
+:root {
+  /* Paleta oficial */
+  --rojo-guacamayo: #E63946;
+  --azul-ala: #1D4ED8;
+  --amarillo-sol: #FFC93C;
+  --selva: #0F3D3E;
+  --crema: #FFF8EC;
+  --tinta: #1B1B1F;
+
+  /* Estados de palabra (calificación) */
+  --ok: #1F9D63;
+  --near: #8FD3AE;
+  --miss: #E5484D;
+
+  /* Superficies y contrastes (tema claro por defecto) */
+  --bg: var(--crema);
+  --bg-page: #F5EBDA;
+  --surface: #FFFFFF;
+  --surface-alt: #FAF1E1;
+  --surface-elevated: #FFFFFF;
+  --border: rgba(15, 61, 62, 0.14);
+  --border-strong: rgba(15, 61, 62, 0.28);
+  --text: var(--tinta);
+  --text-muted: #4C525A;
+  --text-on-dark: #FFF8EC;
+
+  /* Semántica derivada con contraste accesible AA+ (>= 4.5:1) */
+  --primary: #C91F2E;
+  --primary-hover: #A81724;
+  --primary-text: #FFFFFF;
+  --secondary: var(--selva);
+  --secondary-hover: #0A2C2D;
+  --accent: var(--azul-ala);
+  --accent-soft: rgba(29, 78, 216, 0.11);
+  --sun-soft: rgba(255, 201, 60, 0.24);
+  --sun-text: #6E4A00;
+
+  --ok-bg: rgba(31, 157, 99, 0.14);
+  --ok-text: #0F6A40;
+  --near-bg: rgba(143, 211, 174, 0.30);
+  --near-text: #195E3C;
+  --miss-bg: rgba(229, 72, 77, 0.14);
+  --miss-text: #B42329;
+
+  --roast-bg: #24192E;
+  --roast-border: #FFC93C;
+  --roast-text: #FFF8EC;
+
+  /* Tipografía redondeada del sistema */
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Geometría y espaciado */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 22px;
+  --radius-pill: 999px;
+  --shadow-sm: 0 2px 8px rgba(15, 61, 62, 0.08);
+  --shadow-md: 0 8px 24px rgba(15, 61, 62, 0.12);
+  --shadow-btn: 0 4px 0 rgba(15, 61, 62, 0.18);
+
+  --container-max: 480px;
+  --header-h: 60px;
+  --nav-h: 68px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --focus-ring: 3px solid var(--azul-ala);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0C1F20;
+    --bg-page: #071415;
+    --surface: #132C2E;
+    --surface-alt: #19383A;
+    --surface-elevated: #1D4144;
+    --border: rgba(255, 248, 236, 0.14);
+    --border-strong: rgba(255, 248, 236, 0.28);
+    --text: #FFF8EC;
+    --text-muted: #BFD0CE;
+
+    --primary: #C91F2E;
+    --primary-hover: #DF2B3A;
+    --secondary: #1E5D5F;
+    --secondary-hover: #267375;
+    --accent: #60A5FA;
+    --accent-soft: rgba(96, 165, 250, 0.18);
+    --sun-soft: rgba(255, 201, 60, 0.2);
+    --sun-text: #FFE082;
+
+    --ok-bg: rgba(31, 157, 99, 0.24);
+    --ok-text: #86E5B5;
+    --near-bg: rgba(143, 211, 174, 0.22);
+    --near-text: #C5F2DA;
+    --miss-bg: rgba(229, 72, 77, 0.25);
+    --miss-text: #FFA8AB;
+
+    --roast-bg: #2D1838;
+    --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.3);
+    --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+    --focus-ring: 3px solid var(--amarillo-sol);
+  }
+}

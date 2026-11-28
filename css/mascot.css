@@ -1,0 +1,118 @@
+/* Lorito — Animaciones y moods de Pico (SVG inline) */
+.mascot-wrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.pico-svg {
+  display: block;
+  overflow: visible;
+}
+
+.pico-svg .pico-eye-state {
+  display: none;
+}
+
+.pico-svg[data-mood="happy"] .pico-eye-happy,
+.pico-svg[data-mood="listening"] .pico-eye-listening,
+.pico-svg[data-mood="sad"] .pico-eye-sad,
+.pico-svg[data-mood="smug"] .pico-eye-smug,
+.pico-svg[data-mood="shock"] .pico-eye-shock,
+.pico-svg[data-mood="sleep"] .pico-eye-sleep {
+  display: inline;
+}
+
+.pico-svg .pico-zzz {
+  display: none;
+}
+
+.pico-svg[data-mood="sleep"] .pico-zzz {
+  display: inline;
+  animation: picoZzz 2.2s ease-in-out infinite;
+}
+
+.pico-svg .pico-wings {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.25s ease;
+}
+
+.pico-svg[data-mood="sad"] .pico-wings {
+  transform: translateY(7px) scaleY(0.95);
+}
+
+.pico-svg[data-mood="shock"] .pico-wings {
+  transform: translateY(-9px) scale(1.06);
+}
+
+.pico-svg[data-mood="listening"] .pico-wings {
+  transform: rotate(-4deg);
+}
+
+.pico-svg[data-mood="happy"].pico-anim {
+  animation: picoBounce 0.55s ease-out;
+}
+
+.pico-svg[data-mood="listening"].pico-anim {
+  animation: picoTilt 1.2s ease-in-out infinite alternate;
+}
+
+.pico-svg[data-mood="sad"].pico-anim {
+  animation: picoDroop 0.5s ease-out;
+}
+
+.pico-svg[data-mood="smug"].pico-anim {
+  animation: picoSmug 0.55s ease-out;
+}
+
+.pico-svg[data-mood="shock"].pico-anim {
+  animation: picoShock 0.45s ease-out;
+}
+
+.pico-svg[data-mood="sleep"].pico-anim {
+  animation: picoSleep 2.6s ease-in-out infinite;
+}
+
+@keyframes picoBounce {
+  0% { transform: translateY(0) scale(1); }
+  35% { transform: translateY(-10px) scale(1.04); }
+  70% { transform: translateY(2px) scale(0.98); }
+  100% { transform: translateY(0) scale(1); }
+}
+
+@keyframes picoTilt {
+  from { transform: rotate(-3deg); }
+  to { transform: rotate(4deg); }
+}
+
+@keyframes picoDroop {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+  100% { transform: translateY(2px); }
+}
+
+@keyframes picoSmug {
+  0% { transform: rotate(0deg) scale(1); }
+  40% { transform: rotate(-6deg) scale(1.05); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+@keyframes picoShock {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px) scale(1.04); }
+  45% { transform: translateX(6px) scale(1.04); }
+  70% { transform: translateX(-4px); }
+}
+
+@keyframes picoSleep {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+@keyframes picoZzz {
+  0%, 100% { opacity: 0.35; transform: translateY(2px); }
+  50% { opacity: 1; transform: translateY(-4px); }
+}
