@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { DatabaseSync } from "node:sqlite";
+
+// node:sqlite existe desde Node 22.5; en versiones anteriores estas pruebas se omiten.
+const sqlite = await import("node:sqlite").catch(() => null);
+if (!sqlite) {
+  test("Worker (requiere node:sqlite, Node >= 22.5)", { skip: "node:sqlite no disponible" }, () => {});
+}
+const { DatabaseSync } = sqlite ?? {};
+const wtest = sqlite ? test : () => {};
 
 await import("./_stubs/register.js");
 const worker = await import("../../worker/src/index.js");
@@ -92,14 +99,14 @@ for (const level of ["log", "info", "warn", "error", "debug"]) console[level] = 
 test.after(() => { globalThis.fetch = realFetch; Object.assign(console, realConsole); });
 test.beforeEach(() => { upstream = []; upstreamHandler = () => geminiOk(reply()); });
 
-test("GET /health devuelve {ok:true}", async () => {
+wtest("GET /health devuelve {ok:true}", async () => {
   const res = await worker.default.fetch(new Request("https://x.test/health", { headers: { Origin: ORIGIN } }), makeEnv());
   assert.equal(res.status, 200);
   assert.deepEqual(await res.json(), { ok: true });
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), ORIGIN);
 });
 
-test("CORS: preflight para orígenes permitidos y 403 origin para el resto", async () => {
+wtest("CORS: preflight para orígenes permitidos y 403 origin para el resto", async () => {
   const env = makeEnv();
   const pre = await worker.default.fetch(new Request("https://x.test/chat", { method: "OPTIONS", headers: { Origin: "https://lorito.example" } }), env);
   assert.equal(pre.status, 204);
@@ -120,7 +127,7 @@ test("CORS: preflight para orígenes permitidos y 403 origin para el resto", asy
   assert.equal(env.QUOTA.instances.size, 0, "no consume cuota");
 });
 
-test("POST /chat OK: Gemini con secreto en header, modelo de GEMINI_MODEL y ChatReply validado", async () => {
+wtest("POST /chat OK: Gemini con secreto en header, modelo de GEMINI_MODEL y ChatReply validado", async () => {
   upstreamHandler = () => geminiOk("```json\n" + JSON.stringify(reply()) + "\n```");
   const res = await worker.default.fetch(post(validBody({ topic: "restaurante" })), makeEnv());
   assert.equal(res.status, 200);
@@ -135,7 +142,7 @@ test("POST /chat OK: Gemini con secreto en header, modelo de GEMINI_MODEL y Chat
   assert.equal(call.body.safetySettings, undefined);
 });
 
-test("persona sincera: safetySettings estrictos y roast filtrado como última defensa", async () => {
+wtest("persona sincera: safetySettings estrictos y roast filtrado como última defensa", async () => {
   upstreamHandler = () => geminiOk(reply({ roast_es: "Hablas como serrano, causa.", mood: "smug" }));
   let res = await worker.default.fetch(post(validBody({ persona: "sincero" })), makeEnv());
   assert.equal(res.status, 200);
@@ -151,7 +158,7 @@ test("persona sincera: safetySettings estrictos y roast filtrado como última de
   assert.equal((await res.json()).roast_es, null, "malestar suprime el roast");
 });
 
-test("validación: cualquier cuerpo inválido es 400 too_long sin consumir cuota", async () => {
+wtest("validación: cualquier cuerpo inválido es 400 too_long sin consumir cuota", async () => {
   const env = makeEnv();
   const long = "x".repeat(301);
   const many = Array.from({ length: 13 }, (_, i) => ({ role: i % 2 ? "model" : "user", text: "hi" }));
@@ -182,7 +189,7 @@ test("validación: cualquier cuerpo inválido es 400 too_long sin consumir cuota
   assert.equal(ok.status, 200, "12 mensajes y 300 caracteres son válidos");
 });
 
-test("ráfaga: el rate limiter por clientId devuelve 429 quota_user", async () => {
+wtest("ráfaga: el rate limiter por clientId devuelve 429 quota_user", async () => {
   const keys = [];
   let n = 0;
   const env = makeEnv({ BURST_LIMITER: { limit: async ({ key }) => { keys.push(key); return { success: ++n <= 5 }; } } });
@@ -194,7 +201,7 @@ test("ráfaga: el rate limiter por clientId devuelve 429 quota_user", async () =
   assert.equal(upstream.length, 5);
 });
 
-test("cuota diaria por cliente (25), por IP hasheada (150) y global (800) antes de llamar al proveedor", async () => {
+wtest("cuota diaria por cliente (25), por IP hasheada (150) y global (800) antes de llamar al proveedor", async () => {
   let env = makeEnv({ USER_DAILY_LIMIT: "25" });
   for (let i = 0; i < 25; i++) assert.equal((await worker.default.fetch(post(validBody()), env)).status, 200);
   let res = await worker.default.fetch(post(validBody()), env);
@@ -221,7 +228,7 @@ test("cuota diaria por cliente (25), por IP hasheada (150) y global (800) antes 
   assert.ok(keys.some(k => /^i:[0-9a-f]{64}$/.test(k)));
 });
 
-test("concurrencia: los contadores se verifican e incrementan de forma atómica", async () => {
+wtest("concurrencia: los contadores se verifican e incrementan de forma atómica", async () => {
   const env = makeEnv({ USER_DAILY_LIMIT: "7" });
   const results = await Promise.all(Array.from({ length: 20 }, () => worker.default.fetch(post(validBody()), env)));
   const statuses = results.map(r => r.status);
@@ -231,7 +238,7 @@ test("concurrencia: los contadores se verifican e incrementan de forma atómica"
   assert.equal(instance.db.prepare("SELECT count FROM counters WHERE key = 'g'").get().count, 7);
 });
 
-test("cambio de día en hora del Pacífico abre contadores nuevos", async t => {
+wtest("cambio de día en hora del Pacífico abre contadores nuevos", async t => {
   assert.equal(worker.pacificDay(new Date("2026-11-28T07:59:59Z")), "2026-11-27");
   assert.equal(worker.pacificDay(new Date("2026-11-28T08:00:00Z")), "2026-11-28");
   assert.equal(worker.pacificDay(new Date("2026-07-01T06:59:59Z")), "2026-06-30", "horario de verano (UTC-7)");
@@ -246,7 +253,7 @@ test("cambio de día en hora del Pacífico abre contadores nuevos", async t => {
   assert.deepEqual([...env.QUOTA.instances.keys()].sort(), ["2026-11-27", "2026-11-28"]);
 });
 
-test("errores del proveedor: bloqueo → 502 blocked, resto → 502 upstream", async () => {
+wtest("errores del proveedor: bloqueo → 502 blocked, resto → 502 upstream", async () => {
   const cases = [
     [() => new Response(JSON.stringify({ promptFeedback: { blockReason: "SAFETY" } })), "blocked"],
     [() => new Response(JSON.stringify({ candidates: [{ finishReason: "SAFETY" }] })), "blocked"],
@@ -266,7 +273,7 @@ test("errores del proveedor: bloqueo → 502 blocked, resto → 502 upstream", a
   }
 });
 
-test("reintenta sin thinkingConfig si el modelo no lo admite", async () => {
+wtest("reintenta sin thinkingConfig si el modelo no lo admite", async () => {
   upstreamHandler = ({ init }) => JSON.parse(init.body).generationConfig.thinkingConfig
     ? new Response(JSON.stringify({ error: { message: "Thinking level is not supported for this model." } }), { status: 400 })
     : geminiOk(reply());
@@ -275,14 +282,14 @@ test("reintenta sin thinkingConfig si el modelo no lo admite", async () => {
   assert.equal(upstream.length, 2);
 });
 
-test("nunca registra el contenido de los mensajes ni el secreto", () => {
+wtest("nunca registra el contenido de los mensajes ni el secreto", () => {
   const text = logs.join("\n");
   assert.ok(!text.includes("pizza"), "sin contenido de mensajes");
   assert.ok(!text.includes("basta"));
   assert.ok(!text.includes(SECRET));
 });
 
-test("rutas y métodos desconocidos", async () => {
+wtest("rutas y métodos desconocidos", async () => {
   const env = makeEnv();
   assert.equal((await worker.default.fetch(new Request("https://x.test/nope"), env)).status, 404);
   assert.equal((await worker.default.fetch(new Request("https://x.test/chat", { headers: { Origin: ORIGIN } }), env)).status, 405);
