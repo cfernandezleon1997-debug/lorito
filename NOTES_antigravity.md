@@ -5,7 +5,7 @@
 - **PR inicial #5 (`config.js` v1)**: incorporado a `main` (`3574e4f`).
 - **Módulo B (PR #4)**: incorporado a `main` (`4219594`) e integrado en `feat/ui-v1` mediante merge normal (sin force-push).
 - **Retirada de mocks**: se eliminaron `js/ui/dev-mocks.js`, toda bifurcación `?mock=1` y las referencias temporales en `js/ui/deps.js`, `js/app.js`, `sw.js` y `README.md`.
-- **Commit probado**: `58f5ab5` (`115/115` pruebas automatizadas A+B en verde, `89/89` recursos precacheados en `sw.js` `lorito-static-v3`, QA completo bajo `/lorito/` en Chromium con `0` errores de consola).
+- **Commit probado**: `bdd8001` (`115/115` pruebas automatizadas A+B en verde, `89/89` recursos precacheados en `sw.js` `lorito-static-v4`, skip-link, accesibilidad Bienvenida/contraste `5.65:1`, flujo `not-allowed` → teclado y 5 capturas bajo `/lorito/` en Chromium con `0` errores de consola).
 
 ---
 
@@ -41,3 +41,5 @@
 4. **Router con renders asíncronos obsoletos y escapes inválidos (`router.js` y pantallas asíncronas)**: host DOM aislado por navegación, comprobación de `container.isConnected` tras cada `await` y `try/catch` en `decodeURIComponent` para mostrar salida controlada ante rutas como `#/leccion/en/%ZZ`.
 5. **Registro del Service Worker tras `await` (`app.js`)**: ejecuta `register("./sw.js", { scope: "./" })` inmediatamente si `document.readyState === "complete"`.
 6. **Validación anidada en importación JSON (`backup.js` + `ajustes.js`)**: rechaza entradas corruptas como `friends: [null]` sin tocar el estado y exige renovar `+18` tras importar.
+7. **Skip-link (`index.html`, `app.js`, `router.js`)**: `#skip-link` intercepta `click` con `preventDefault()`, mueve el foco a `#app-main` sin cambiar `location.hash` y conserva la ruta activa (verificado en `#/ajustes` con `Tab` → `Enter` → `Tab` hacia `#set-lang`).
+8. **Accesibilidad Lighthouse (`tokens.css`, `components.css`, `bienvenida.js`, `leccion.js`, `tarjetas.js`, `perfil.js`)**: `aria-label` añadido a todos los `role="progressbar"` y contraste de `--primary` subido de `4,17:1` a `5,65:1` (`#C91F2E` sobre `#FFFFFF`). En `leccion.js`, el error `not-allowed` ofrece además un botón directo `"⌨️ Continuar escribiendo con teclado"`.
