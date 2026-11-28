@@ -6,7 +6,7 @@ const { CONFIG } = await import("../../config.js");
 const { storage } = await import("../../js/core/storage.js");
 const { confirmAge18, getState, resetAll, setSettings, update } = await import("../../js/core/state.js");
 const { todayLocal } = await import("../../js/core/dates.js");
-const { buildGeminiBody, createChatSession, getClientId, MAX_HISTORY } = await import("../../js/ai/chat.js");
+const { buildGeminiBody, createChatSession, getClientId, MAX_HISTORY, REQUEST_TIMEOUT_MS } = await import("../../js/ai/chat.js");
 
 const PROXY = "https://proxy.test";
 const realFetch = globalThis.fetch;
@@ -361,11 +361,34 @@ test("Modo Sin Filtro: ataque a la persona y «No te burles de mí» suprimen el
   assert.equal(reply.mood, "smug");
 });
 
+test("una petición de parar encolada quita el roast de la respuesta que ya estaba en camino", async () => {
+  for (const stop of ["Please stop", "No quiero que sigas", "Por favor, pode parar?"]) {
+    setup({ sincere: true });
+    const first = deferred();
+    handler = call => (call.body.messages.length === 1
+      ? first.promise
+      : jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" })));
+    const chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+    const pHello = chat.send("Hello");
+    const pStop = chat.send(stop);
+    await new Promise(r => setTimeout(r, 10));
+    assert.equal(calls.length, 1, "la petición de parar sigue en la cola");
+    first.resolve(jsonResponse(200, okReply({ roast_es: "Asu mare, ese hello sonó a karaoke, causa.", mood: "smug" })));
+    const hello = await pHello;
+    assert.equal(hello.roast_es, null, `${stop}: la respuesta anterior sale sin roast`);
+    assert.ok(["happy", "sad"].includes(hello.mood), stop);
+    const after = await pStop;
+    assert.equal(after.roast_es, null);
+    assert.ok(["happy", "sad"].includes(after.mood));
+  }
+});
+
 test("Modo Sin Filtro: malestar o petición de parar en es/en/pt suprime el roast", async () => {
   const messages = [
     "No te burles de mí", "Deja de burlarte, porfa", "Ya basta", "Me siento humillado", "Estoy mal, me quiero ir",
     "Para ya, no es gracioso", "Don't make fun of me", "Please stop", "Stop mocking me", "I'm sad", "Not funny",
     "Leave me alone", "Para de me zoar", "Não tem graça", "Estou triste", "Chega", "Me sinto mal", "Quero parar",
+    "No quiero que sigas", "¿Puedes parar?", "Can you stop, please?", "Could you stop it", "Por favor, pode parar?", "Pare, por favor",
   ];
   for (const text of messages) {
     setup({ sincere: true });
@@ -376,7 +399,7 @@ test("Modo Sin Filtro: malestar o petición de parar en es/en/pt suprime el roas
   }
   setup({ sincere: true });
   handler = () => jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" }));
-  for (const text of ["I am going to the bus stop", "Eu vou para casa", "Me gusta el fútbol"]) {
+  for (const text of ["I am going to the bus stop", "Where is the bus stop?", "Can you stop at the bank?", "Eu vou para casa", "Me gusta el fútbol"]) {
     const reply = await createChatSession({ lang: "en", level: "A1", persona: "sincero" }).send(text);
     assert.equal(reply.roast_es, "Asu mare, esa -s sobra, causa.", `falso positivo: ${text}`);
   }
@@ -436,6 +459,36 @@ test("ownKey: errores de clave, cuota, bloqueo y reintento sin thinkingConfig", 
   assert.equal(calls.length, 2);
   assert.ok(calls[0].body.generationConfig.thinkingConfig);
   assert.equal(calls[1].body.generationConfig.thinkingConfig, undefined);
+});
+
+test("el tiempo límite cubre la lectura del cuerpo: un stream que no termina da network y libera la reserva", async t => {
+  t.mock.timers.enable({ apis: ["setTimeout"] });
+  const flush = () => new Promise(r => setImmediate(r));
+  const endless = () => new Response(new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode('{"reply": "Hel')); },
+  }), { status: 200, headers: { "Content-Type": "application/json" } });
+  for (const mode of ["proxy", "ownKey"]) {
+    setup({ aiMode: mode, ownApiKey: "k" });
+    update(draft => { draft.aiUsage = { date: todayLocal(), count: CONFIG.dailyAiLimit - 1 }; });
+    handler = () => endless();
+    const chat = createChatSession({ lang: "en", level: "A1", persona: "amable" });
+    let settled = false;
+    const pending = chat.send("Hello").finally(() => { settled = true; });
+    for (let i = 0; i < 5; i++) await flush();
+    assert.equal(calls.length, 1, mode);
+    t.mock.timers.tick(REQUEST_TIMEOUT_MS - 1);
+    await flush();
+    assert.equal(settled, false, `${mode}: sigue esperando el cuerpo antes del límite`);
+    t.mock.timers.tick(1);
+    await rejects(pending, "network");
+    assert.ok(calls[0].init.signal.aborted, `${mode}: la petición se aborta`);
+    assert.equal(aiCount(), CONFIG.dailyAiLimit - 1, `${mode}: no consume cuota`);
+    assert.deepEqual(chat.history, []);
+    // La reserva quedó libre: otra sesión puede usar el último turno del día.
+    handler = () => (mode === "proxy" ? jsonResponse(200, okReply()) : jsonResponse(200, geminiResponse(JSON.stringify(okReply()))));
+    await createChatSession({ lang: "en", level: "A1", persona: "amable" }).send("Hi");
+    assert.equal(aiCount(), CONFIG.dailyAiLimit, mode);
+  }
 });
 
 test("buildGeminiBody: config de generación, esquema y safetySettings por persona", () => {

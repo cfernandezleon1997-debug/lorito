@@ -86,24 +86,41 @@ export function getClientId() {
   return id;
 }
 
-/** fetch con tiempo límite; cualquier fallo de transporte se expresa como "network". */
-async function fetchWithTimeout(url, init) {
+/**
+ * fetch + lectura del cuerpo JSON bajo UN mismo tiempo límite: el temporizador sigue activo
+ * hasta terminar de leer el cuerpo. Al vencer aborta la petición y rechaza con "network",
+ * aunque el stream nunca termine ni respete la señal. Un cuerpo que no es JSON da data = null.
+ * @returns {Promise<{ response: Response, data: any }>}
+ */
+async function requestJson(url, init) {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+  let timer;
+  const timeout = new Promise((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(chatError("network", MESSAGES.network));
+    }, REQUEST_TIMEOUT_MS);
+  });
+  const work = (async () => {
+    let response;
+    try {
+      response = await fetch(url, { ...init, signal: controller.signal });
+    } catch {
+      throw chatError("network", MESSAGES.network);
+    }
+    let data = null;
+    try {
+      data = JSON.parse(await response.text());
+    } catch {
+      data = null;
+    }
+    return { response, data };
+  })();
   try {
-    return await fetch(url, { ...init, signal: controller.signal });
-  } catch {
-    throw chatError("network", MESSAGES.network);
+    return await Promise.race([work, timeout]);
   } finally {
     clearTimeout(timer);
-  }
-}
-
-async function readJson(response) {
-  try {
-    return await response.json();
-  } catch {
-    return null;
+    work.catch(() => {});
   }
 }
 
@@ -125,12 +142,11 @@ async function sendViaProxy({ lang, level, persona, topic, messages }) {
   if (!base) throw chatError("disabled", MESSAGES.disabled_proxy);
   const body = { clientId: getClientId(), lang, level, persona, messages };
   if (topic) body.topic = topic;
-  const response = await fetchWithTimeout(`${base}/chat`, {
+  const { response, data } = await requestJson(`${base}/chat`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
-  const data = await readJson(response);
   if (response.ok) return toReplyOrThrow(data, persona, messages);
   switch (response.status) {
     case 429:
@@ -156,17 +172,15 @@ async function sendViaOwnKey({ lang, level, persona, topic, messages }, apiKey) 
   const model = String(CONFIG.geminiModel ?? "").trim();
   const url = `${GEMINI_BASE_URL}/${encodeURIComponent(model)}:generateContent`;
   const call = thinking =>
-    fetchWithTimeout(url, {
+    requestJson(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": key },
       body: JSON.stringify(buildGeminiBody({ lang, level, persona, topic, messages, model, thinking })),
     });
 
-  let response = await call(true);
-  let data = await readJson(response);
+  let { response, data } = await call(true);
   if (!response.ok && classifyGeminiError(response.status, data) === "thinking") {
-    response = await call(false);
-    data = await readJson(response);
+    ({ response, data } = await call(false));
   }
   if (!response.ok) {
     switch (classifyGeminiError(response.status, data)) {
@@ -248,8 +262,6 @@ export function createChatSession({ lang, level, persona, topic }) {
     const text = typeof userText === "string" ? userText.trim() : "";
     if (!text || text.length > maxChars) throw chatError("too_long", MESSAGES.too_long(maxChars));
 
-    // Pedir parar o mostrar malestar apaga el roast durante el resto de la sesión (hasta reset).
-    if (shouldSuppressRoast([text])) roastStopped = true;
     const release = reserveLocalTurn();
     try {
       const sentPersona = effectivePersona(persona);
@@ -261,7 +273,8 @@ export function createChatSession({ lang, level, persona, topic }) {
         ? await sendViaProxy(request)
         : await sendViaOwnKey(request, settings.ownApiKey);
 
-      // Revocación en vuelo: charla reiniciada, persona sincera ya no vigente o petición de parar.
+      // Revocación en vuelo: charla reiniciada, persona sincera ya no vigente o petición de parar
+      // recibida mientras esta respuesta estaba en camino.
       const stale = sentEpoch !== epoch;
       if (stale || roastStopped || effectivePersona(persona) !== "sincero") reply = withoutRoast(reply);
 
@@ -281,6 +294,9 @@ export function createChatSession({ lang, level, persona, topic }) {
     },
     send(userText) {
       const sentEpoch = epoch;
+      // La petición de parar o el malestar cuentan desde que se reciben, no al salir de la cola:
+      // también quitan el roast de las respuestas que ya están en camino (hasta reset()).
+      if (typeof userText === "string" && shouldSuppressRoast([userText.trim()])) roastStopped = true;
       const result = queue.then(() => run(userText, sentEpoch)).catch(error => {
         throw normalizeError(error);
       });

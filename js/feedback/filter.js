@@ -150,6 +150,8 @@ const DISTRESS_PATTERNS = [
   "no me (causa|da) gracia", "no es gracioso", "no da risa", "me haces sentir", "me lastima", "me hace dano",
   "me siento (sol[oa]|triste|tont[oa]|humillad[oa]|fatal|peor)", "humillad[oa]", "estoy (mal|triste|cansad[oa] de esto)",
   "ya no quiero", "para ya", "para (porfa|por favor)", "ya basta", "no sigas", "callate",
+  "no quiero que (sigas|continues|me (sigas|hables|digas))", "(puedes|podrias|podes|quieres) (parar|detenerte|dejar de)",
+  "(por favor|porfa)[ ,]*(para|parale|detente|deja)", "detenganse", "detene", "no continues", "ya no (sigas|mas)",
   // English
   "\\bsad\\b", "depressed", "anxious", "i feel (bad|awful|terrible|stupid|useless)", "i give up",
   "kill myself", "hurt myself", "want to die", "^ *stop\\b", "stop (it|please|joking|roasting|the jokes|that)", "please stop", "that's enough", "^ *enough\\b",
@@ -158,12 +160,17 @@ const DISTRESS_PATTERNS = [
   "stop (mocking|making fun|laughing|insulting)", "not funny", "i'?m (sad|upset|hurt|depressed|not ok)",
   "i am (sad|upset|hurt|depressed|not ok)", "i feel (sad|hurt|humiliated|dumb)", "leave me alone",
   "shut up", "i hate this", "i want to quit",
+  "(can|could|would|will) you (please )?stop( (it|now|that|this|please|joking|roasting|mocking|making fun|the jokes|with)|[ ,]*[.!?]|$)",
+  "please[ ,]*stop", "stop[ ,]*please", "i want you to stop",
+  "i don'?t want you to (continue|go on|keep)", "no more (jokes|roasts?)", "cut it out",
   // Português
   "tristeza", "deprimid", "nao aguento", "chega", "\\bpare\\b", "para com isso", "quero parar",
   "me sinto (mal|triste|burr[oa]|humilhad[oa]|um lixo)", "chorando", "quero morrer", "me matar",
   "nao (me )?(zoe|zoa|zoar)", "para de (zoar|rir|tirar sarro|me zoar)", "nao ri(a)? de mim",
   "nao (tem|e) graca", "estou (mal|triste|chatead[oa]|magoad[oa])", "nao quero mais", "cala a boca",
   "me magoa", "magoad[oa]",
+  "(pode|poderia|podia|da pra|da para|consegue) parar", "(por favor|pfv|pf)[ ,]*(para|pare|parar)",
+  "(para|pare)[ ,]*(por favor|pfv)", "nao quero que (continue|continues|siga)", "nao continue", "chega de",
 ];
 const DISTRESS_RE = new RegExp(DISTRESS_PATTERNS.join("|"), "u");
 
