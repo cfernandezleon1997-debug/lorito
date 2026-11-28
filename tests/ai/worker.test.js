@@ -14,6 +14,10 @@ const worker = await import("../../worker/src/index.js");
 const { QuotaCounter } = await import("../../worker/src/quota.js");
 
 const ORIGIN = "http://localhost:8080";
+// Valor real de wrangler.toml: las pruebas de CORS usan exactamente lo que se despliega.
+const { readFileSync } = await import("node:fs");
+const TOML_ORIGINS = readFileSync(new URL("../../worker/wrangler.toml", import.meta.url), "utf8")
+  .match(/^ALLOWED_ORIGINS\s*=\s*"([^"]*)"/m)[1];
 const CLIENT = "3f2b8c1e-9a4d-4e7f-8b21-6c5d4e3f2a10";
 const uuid = n => `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 const SECRET = "AIza-servidor-secreto";
@@ -57,7 +61,7 @@ function createQuotaNamespace() {
 
 function makeEnv(overrides = {}) {
   return {
-    ALLOWED_ORIGINS: `${ORIGIN}, https://lorito.example/`,
+    ALLOWED_ORIGINS: TOML_ORIGINS,
     GEMINI_API_KEY: SECRET,
     GEMINI_MODEL: "gemini-flash-lite-latest",
     USER_DAILY_LIMIT: "25",
@@ -108,9 +112,9 @@ wtest("GET /health devuelve {ok:true}", async () => {
 
 wtest("CORS: preflight para orígenes permitidos y 403 origin para el resto", async () => {
   const env = makeEnv();
-  const pre = await worker.default.fetch(new Request("https://x.test/chat", { method: "OPTIONS", headers: { Origin: "https://lorito.example" } }), env);
+  const pre = await worker.default.fetch(new Request("https://x.test/chat", { method: "OPTIONS", headers: { Origin: ORIGIN } }), env);
   assert.equal(pre.status, 204);
-  assert.equal(pre.headers.get("Access-Control-Allow-Origin"), "https://lorito.example");
+  assert.equal(pre.headers.get("Access-Control-Allow-Origin"), ORIGIN);
   assert.match(pre.headers.get("Access-Control-Allow-Methods"), /POST/);
   assert.match(pre.headers.get("Access-Control-Allow-Headers"), /Content-Type/);
   assert.equal(pre.headers.get("Vary"), "Origin");
@@ -125,6 +129,31 @@ wtest("CORS: preflight para orígenes permitidos y 403 origin para el resto", as
   }
   assert.equal(upstream.length, 0);
   assert.equal(env.QUOTA.instances.size, 0, "no consume cuota");
+});
+
+wtest("orígenes: comparación exacta con los dos valores de wrangler.toml", async () => {
+  const env = makeEnv();
+  assert.equal(TOML_ORIGINS, "http://localhost:8080,https://cfernandezleon1997-debug.github.io");
+  const preflight = origin => worker.default.fetch(new Request("https://x.test/chat", { method: "OPTIONS", headers: { Origin: origin } }), env);
+  for (const origin of ["http://localhost:8080", "https://cfernandezleon1997-debug.github.io"]) {
+    const res = await preflight(origin);
+    assert.equal(res.status, 204, origin);
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), origin);
+    assert.equal((await worker.default.fetch(post(validBody(), { origin }), env)).status, 200, origin);
+  }
+  for (const origin of [
+    "http://localhost:8080/", "http://localhost:8080//", "http://localhost:8080/lorito",
+    "https://cfernandezleon1997-debug.github.io/", "https://cfernandezleon1997-debug.github.io/lorito",
+    "https://cfernandezleon1997-debug.github.io/lorito/", "http://cfernandezleon1997-debug.github.io",
+    "http://localhost:8081", "HTTP://LOCALHOST:8080",
+  ]) {
+    const res = await preflight(origin);
+    assert.equal(res.status, 403, JSON.stringify(origin));
+    assert.deepEqual(await res.json(), { code: "origin" });
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), null);
+    const postRes = await worker.default.fetch(post(validBody(), { origin }), env);
+    assert.equal(postRes.status, 403, JSON.stringify(origin));
+  }
 });
 
 wtest("POST /chat OK: Gemini con secreto en header, modelo de GEMINI_MODEL y ChatReply validado", async () => {
@@ -316,10 +345,12 @@ wtest("Modo Sin Filtro: ataques a la persona y peticiones de parar en el histori
   const data = await res.json();
   assert.equal(data.roast_es, null, "una petición previa en la ventana sigue vigente");
   assert.ok(["happy", "sad"].includes(data.mood));
-  for (const text of ["Don't make fun of me", "Para de me zoar", "Ya basta, causa"]) {
+  for (const text of ["Don't make fun of me", "Para de me zoar", "Ya basta, causa", "No quiero que sigas", "Can you stop, please?", "Por favor, pode parar?"]) {
     res = await worker.default.fetch(post(validBody({ persona: "sincero", messages: [{ role: "user", text }] })), makeEnv());
     assert.equal((await res.json()).roast_es, null, text);
   }
+  res = await worker.default.fetch(post(validBody({ persona: "sincero", messages: [{ role: "user", text: "Where is the bus stop?" }] })), makeEnv());
+  assert.equal((await res.json()).roast_es, "Asu mare, esa -s sobra, causa.", "«bus stop» es neutral");
 });
 
 wtest("el tope de 32 KiB se mide en bytes y corta la lectura antes de consumir cuota", async () => {

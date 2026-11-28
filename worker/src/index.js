@@ -16,9 +16,12 @@ const MAX_BODY_BYTES = 32_768;
 const UPSTREAM_TIMEOUT_MS = 20_000;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Lista de orígenes permitidos desde ALLOWED_ORIGINS (separados por comas). */
+/**
+ * Lista de orígenes permitidos desde ALLOWED_ORIGINS (separados por comas). Solo se recortan
+ * espacios: la comparación con la cabecera Origin es exacta (sin normalizar barras ni rutas).
+ */
 export function allowedOrigins(env) {
-  return String(env.ALLOWED_ORIGINS ?? "").split(",").map(s => s.trim().replace(/\/+$/, "")).filter(Boolean);
+  return String(env.ALLOWED_ORIGINS ?? "").split(",").map(s => s.trim()).filter(Boolean);
 }
 
 function corsHeaders(origin) {
@@ -161,7 +164,7 @@ async function callGemini(env, request) {
 export async function handleRequest(request, env) {
   const url = new URL(request.url);
   const originHeader = request.headers.get("Origin");
-  const origin = originHeader && allowedOrigins(env).includes(originHeader.replace(/\/+$/, "")) ? originHeader : null;
+  const origin = originHeader && allowedOrigins(env).includes(originHeader) ? originHeader : null;
 
   if (url.pathname === "/health") {
     if (request.method === "OPTIONS") return origin ? new Response(null, { status: 204, headers: corsHeaders(origin) }) : json(403, { code: "origin" });
