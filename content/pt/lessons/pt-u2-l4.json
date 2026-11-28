@@ -1,0 +1,144 @@
+{
+  "id": "pt-u2-l4",
+  "title": "No restaurante",
+  "goal": "Pide una mesa, el menú y un plato.",
+  "unitId": "pt-u2",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-mesa",
+      "term": "mesa",
+      "translation": "mesa",
+      "example": "Uma mesa para duas pessoas?"
+    },
+    {
+      "id": "pt-v-cardapio",
+      "term": "cardápio",
+      "translation": "menú",
+      "example": "Sim, quero ver o cardápio."
+    },
+    {
+      "id": "pt-v-prato-do-dia",
+      "term": "prato do dia",
+      "translation": "plato del día",
+      "example": "O prato do dia é feijoada."
+    },
+    {
+      "id": "pt-v-salada",
+      "term": "salada",
+      "translation": "ensalada",
+      "example": "Quero a feijoada com salada."
+    },
+    {
+      "id": "pt-v-cadeira",
+      "term": "cadeira",
+      "translation": "silla",
+      "example": "Pode trazer mais uma cadeira?"
+    },
+    {
+      "id": "pt-v-garcom",
+      "term": "garçom",
+      "translation": "mesero",
+      "example": "O garçom traz o cardápio."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Uma mesa para duas pessoas?",
+      "translation": "¿Una mesa para dos personas?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Sí, quiero ver el menú.",
+      "answers": [
+        "Sim, quero ver o cardápio."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "O prato do dia é feijoada.",
+      "translation": "El plato del día es feijoada."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Quiero la feijoada con ensalada.",
+      "answers": [
+        "Quero a feijoada com salada."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Puede traer otra silla?",
+      "answers": [
+        "Pode trazer mais uma cadeira?"
+      ],
+      "hint": "Cadeira significa «silla». Cadera se dice quadril."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "El mesero trae el menú.",
+      "answers": [
+        "O garçom traz o cardápio."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Sim, quero ver o cardápio.",
+      "translation": "Sí, quiero ver el menú."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "mesa",
+      "options": [
+        "mesa",
+        "menú",
+        "plato del día"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "salada",
+          "ensalada"
+        ],
+        [
+          "cadeira",
+          "silla"
+        ],
+        [
+          "garçom",
+          "mesero"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Uma mesa para duas pessoas?",
+          "translation": "¿Una mesa para dos personas?"
+        },
+        {
+          "who": "user",
+          "text": "Sim, quero ver o cardápio.",
+          "translation": "Sí, quiero ver el menú."
+        },
+        {
+          "who": "tutor",
+          "text": "O prato do dia é feijoada.",
+          "translation": "El plato del día es feijoada."
+        },
+        {
+          "who": "user",
+          "text": "Quero a feijoada com salada.",
+          "translation": "Quiero la feijoada con ensalada."
+        }
+      ]
+    }
+  ]
+}

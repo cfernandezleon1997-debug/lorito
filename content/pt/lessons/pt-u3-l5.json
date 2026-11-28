@@ -1,0 +1,152 @@
+{
+  "id": "pt-u3-l5",
+  "title": "Planos para o fim de semana",
+  "goal": "Usa vou más infinitivo para contar tus planes.",
+  "unitId": "pt-u3",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-fim-de-semana",
+      "term": "fim de semana",
+      "translation": "fin de semana",
+      "example": "O que você vai fazer no fim de semana?"
+    },
+    {
+      "id": "pt-v-visitar",
+      "term": "visitar",
+      "translation": "visitar",
+      "example": "Vou visitar meus primos no sábado."
+    },
+    {
+      "id": "pt-v-cozinhar",
+      "term": "cozinhar",
+      "translation": "cocinar",
+      "example": "A gente vai cozinhar no domingo."
+    },
+    {
+      "id": "pt-v-levar",
+      "term": "levar",
+      "translation": "llevar",
+      "example": "Vou levar pão de queijo para todo mundo."
+    },
+    {
+      "id": "pt-v-passear",
+      "term": "passear",
+      "translation": "pasear",
+      "example": "Vou passear no parque de manhã."
+    },
+    {
+      "id": "pt-v-assistir",
+      "term": "assistir",
+      "translation": "ver",
+      "example": "Vou assistir a um filme à noite."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "O que você vai fazer no fim de semana?",
+      "translation": "¿Qué vas a hacer el fin de semana?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a visitar a mis primos el sábado.",
+      "answers": [
+        "Vou visitar meus primos no sábado.",
+        "Eu vou visitar meus primos no sábado."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "A gente vai cozinhar no domingo.",
+      "translation": "Vamos a cocinar el domingo."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a llevar pan de queso para todos.",
+      "answers": [
+        "Vou levar pão de queijo para todo mundo.",
+        "Eu vou levar pão de queijo para todo mundo."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Vou passear no parque de manhã.",
+      "translation": "Voy a pasear por el parque en la mañana."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a ver una película en la noche.",
+      "answers": [
+        "Vou assistir a um filme à noite."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Vou visitar meus primos no sábado.",
+      "translation": "Voy a visitar a mis primos el sábado.",
+      "accept": [
+        "Eu vou visitar meus primos no sábado."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "fim de semana",
+      "options": [
+        "visitar",
+        "fin de semana",
+        "cocinar"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "levar",
+          "llevar"
+        ],
+        [
+          "passear",
+          "pasear"
+        ],
+        [
+          "assistir",
+          "ver"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "O que você vai fazer no fim de semana?",
+          "translation": "¿Qué vas a hacer el fin de semana?"
+        },
+        {
+          "who": "user",
+          "text": "Vou visitar meus primos no sábado.",
+          "translation": "Voy a visitar a mis primos el sábado.",
+          "accept": [
+            "Eu vou visitar meus primos no sábado."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "A gente vai cozinhar no domingo.",
+          "translation": "Vamos a cocinar el domingo."
+        },
+        {
+          "who": "user",
+          "text": "Vou levar pão de queijo para todo mundo.",
+          "translation": "Voy a llevar pan de queso para todos.",
+          "accept": [
+            "Eu vou levar pão de queijo para todo mundo."
+          ]
+        }
+      ]
+    }
+  ]
+}

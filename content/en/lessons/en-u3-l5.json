@@ -1,0 +1,155 @@
+{
+  "id": "en-u3-l5",
+  "title": "Planes del fin de semana",
+  "goal": "Cuenta tus planes con going to e invita a otra persona.",
+  "unitId": "en-u3",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-weekend",
+      "term": "weekend",
+      "translation": "fin de semana",
+      "example": "What are you going to do this weekend?"
+    },
+    {
+      "id": "en-v-visit",
+      "term": "visit",
+      "translation": "visitar",
+      "example": "I'm going to visit my aunt on Saturday."
+    },
+    {
+      "id": "en-v-market",
+      "term": "market",
+      "translation": "mercado",
+      "example": "We're going to eat at the market."
+    },
+    {
+      "id": "en-v-join",
+      "term": "join",
+      "translation": "acompañar",
+      "example": "Can I join you on Sunday?"
+    },
+    {
+      "id": "en-v-hike",
+      "term": "hike",
+      "translation": "hacer una caminata",
+      "example": "They're going to hike in the morning."
+    },
+    {
+      "id": "en-v-cook",
+      "term": "cook",
+      "translation": "cocinar",
+      "example": "I'm going to cook dinner at home."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "What are you going to do this weekend?",
+      "translation": "¿Qué vas a hacer este fin de semana?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a visitar a mi tía el sábado.",
+      "answers": [
+        "I'm going to visit my aunt on Saturday.",
+        "I am going to visit my aunt on Saturday."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "We're going to eat at the market.",
+      "translation": "Vamos a comer en el mercado.",
+      "accept": [
+        "We are going to eat at the market."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Puedo acompañarte el domingo?",
+      "answers": [
+        "Can I join you on Sunday?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "They're going to hike in the morning.",
+      "translation": "Van a hacer una caminata en la mañana.",
+      "accept": [
+        "They are going to hike in the morning."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Voy a cocinar la cena en casa.",
+      "answers": [
+        "I'm going to cook dinner at home.",
+        "I am going to cook dinner at home."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "I'm going to visit my aunt on Saturday.",
+      "translation": "Voy a visitar a mi tía el sábado.",
+      "accept": [
+        "I am going to visit my aunt on Saturday."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "weekend",
+      "options": [
+        "visitar",
+        "fin de semana",
+        "mercado"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "join",
+          "acompañar"
+        ],
+        [
+          "hike",
+          "hacer una caminata"
+        ],
+        [
+          "cook",
+          "cocinar"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "What are you going to do this weekend?",
+          "translation": "¿Qué vas a hacer este fin de semana?"
+        },
+        {
+          "who": "user",
+          "text": "I'm going to visit my aunt on Saturday.",
+          "translation": "Voy a visitar a mi tía el sábado.",
+          "accept": [
+            "I am going to visit my aunt on Saturday."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "We're going to eat at the market.",
+          "translation": "Vamos a comer en el mercado."
+        },
+        {
+          "who": "user",
+          "text": "Can I join you on Sunday?",
+          "translation": "¿Puedo acompañarte el domingo?"
+        }
+      ]
+    }
+  ]
+}

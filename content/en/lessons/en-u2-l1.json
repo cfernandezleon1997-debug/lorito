@@ -1,0 +1,148 @@
+{
+  "id": "en-u2-l1",
+  "title": "Comidas y bebidas",
+  "goal": "Identifica alimentos y bebidas de un almuerzo.",
+  "unitId": "en-u2",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-lunch",
+      "term": "lunch",
+      "translation": "almuerzo",
+      "example": "What's for lunch?"
+    },
+    {
+      "id": "en-v-rice",
+      "term": "rice",
+      "translation": "arroz",
+      "example": "We have rice and fish."
+    },
+    {
+      "id": "en-v-water",
+      "term": "water",
+      "translation": "agua",
+      "example": "Do you want water?"
+    },
+    {
+      "id": "en-v-juice",
+      "term": "juice",
+      "translation": "jugo",
+      "example": "I'd like juice, please."
+    },
+    {
+      "id": "en-v-bread",
+      "term": "bread",
+      "translation": "pan",
+      "example": "This bread is fresh."
+    },
+    {
+      "id": "en-v-ceviche",
+      "term": "ceviche",
+      "translation": "ceviche",
+      "example": "The ceviche is ready."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "What's for lunch?",
+      "translation": "¿Qué hay de almuerzo?",
+      "accept": [
+        "What is for lunch?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Tenemos arroz y pescado.",
+      "answers": [
+        "We have rice and fish."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Do you want water?",
+      "translation": "¿Quieres agua?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Quisiera jugo, por favor.",
+      "answers": [
+        "I'd like juice, please.",
+        "I would like juice, please."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "This bread is fresh.",
+      "translation": "Este pan está fresco."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "El ceviche está listo.",
+      "answers": [
+        "The ceviche is ready."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "We have rice and fish.",
+      "translation": "Tenemos arroz y pescado."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "lunch",
+      "options": [
+        "almuerzo",
+        "arroz",
+        "agua"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "juice",
+          "jugo"
+        ],
+        [
+          "bread",
+          "pan"
+        ],
+        [
+          "ceviche",
+          "ceviche"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "What's for lunch?",
+          "translation": "¿Qué hay de almuerzo?"
+        },
+        {
+          "who": "user",
+          "text": "We have rice and fish.",
+          "translation": "Tenemos arroz y pescado."
+        },
+        {
+          "who": "tutor",
+          "text": "Do you want water?",
+          "translation": "¿Quieres agua?"
+        },
+        {
+          "who": "user",
+          "text": "I'd like juice, please.",
+          "translation": "Quisiera jugo, por favor.",
+          "accept": [
+            "I would like juice, please."
+          ]
+        }
+      ]
+    }
+  ]
+}

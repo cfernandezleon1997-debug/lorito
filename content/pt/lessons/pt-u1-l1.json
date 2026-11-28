@@ -1,0 +1,147 @@
+{
+  "id": "pt-u1-l1",
+  "title": "Oi e tchau",
+  "goal": "Saluda y despídete en portugués brasileño.",
+  "unitId": "pt-u1",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-oi",
+      "term": "oi",
+      "translation": "hola",
+      "example": "Oi, tudo bem?"
+    },
+    {
+      "id": "pt-v-bem",
+      "term": "bem",
+      "translation": "bien",
+      "example": "Tudo bem, e você?"
+    },
+    {
+      "id": "pt-v-bom-dia",
+      "term": "bom dia",
+      "translation": "buenos días",
+      "example": "Bom dia, Clara!"
+    },
+    {
+      "id": "pt-v-tchau",
+      "term": "tchau",
+      "translation": "chao",
+      "example": "Tchau, até amanhã!"
+    },
+    {
+      "id": "pt-v-boa-tarde",
+      "term": "boa tarde",
+      "translation": "buenas tardes",
+      "example": "Boa tarde, Seu Paulo!"
+    },
+    {
+      "id": "pt-v-boa-noite",
+      "term": "boa noite",
+      "translation": "buenas noches",
+      "example": "Boa noite, pessoal!"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Oi, tudo bem?",
+      "translation": "Hola, ¿todo bien?",
+      "accept": [
+        "Olá, tudo bem?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Todo bien, ¿y tú?",
+      "answers": [
+        "Tudo bem, e você?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Bom dia, Clara!",
+      "translation": "¡Buenos días, Clara!"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Chao, ¡hasta mañana!",
+      "answers": [
+        "Tchau, até amanhã!"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Boa tarde, Seu Paulo!",
+      "translation": "¡Buenas tardes, don Paulo!"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¡Buenas noches a todos!",
+      "answers": [
+        "Boa noite, pessoal!"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Tudo bem, e você?",
+      "translation": "Todo bien, ¿y tú?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "oi",
+      "options": [
+        "hola",
+        "bien",
+        "buenos días"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "tchau",
+          "chao"
+        ],
+        [
+          "boa tarde",
+          "buenas tardes"
+        ],
+        [
+          "boa noite",
+          "buenas noches"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Oi, tudo bem?",
+          "translation": "Hola, ¿todo bien?"
+        },
+        {
+          "who": "user",
+          "text": "Tudo bem, e você?",
+          "translation": "Todo bien, ¿y tú?"
+        },
+        {
+          "who": "tutor",
+          "text": "Tudo bem também. Até amanhã!",
+          "translation": "Todo bien también. ¡Hasta mañana!"
+        },
+        {
+          "who": "user",
+          "text": "Tchau, até amanhã!",
+          "translation": "Chao, ¡hasta mañana!",
+          "accept": [
+            "Até amanhã!"
+          ]
+        }
+      ]
+    }
+  ]
+}

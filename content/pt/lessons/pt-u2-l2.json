@@ -1,0 +1,156 @@
+{
+  "id": "pt-u2-l2",
+  "title": "Eu gosto de…",
+  "goal": "Habla de tus gustos y comenta una comida nueva.",
+  "unitId": "pt-u2",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-gostar-de",
+      "term": "gostar de",
+      "translation": "gustar",
+      "example": "Você gosta de mandioca?"
+    },
+    {
+      "id": "pt-v-mandioca",
+      "term": "mandioca",
+      "translation": "yuca",
+      "example": "Eu gosto de mandioca frita."
+    },
+    {
+      "id": "pt-v-apimentado",
+      "term": "apimentado",
+      "translation": "picante",
+      "example": "Você gosta de comida apimentada?"
+    },
+    {
+      "id": "pt-v-nao-gosto",
+      "term": "não gosto",
+      "translation": "no me gusta",
+      "example": "Não gosto muito de pimenta."
+    },
+    {
+      "id": "pt-v-preferir",
+      "term": "preferir",
+      "translation": "preferir",
+      "example": "Eu prefiro comida sem pimenta."
+    },
+    {
+      "id": "pt-v-esquisito",
+      "term": "esquisito",
+      "translation": "raro",
+      "example": "Esse molho tem um gosto esquisito."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Você gosta de mandioca?",
+      "translation": "¿Te gusta la yuca?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Me gusta la yuca frita.",
+      "answers": [
+        "Eu gosto de mandioca frita.",
+        "Gosto de mandioca frita."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você gosta de comida apimentada?",
+      "translation": "¿Te gusta la comida picante?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "No me gusta mucho el ají.",
+      "answers": [
+        "Não gosto muito de pimenta.",
+        "Eu não gosto muito de pimenta."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu prefiro comida sem pimenta.",
+      "translation": "Prefiero la comida sin ají.",
+      "accept": [
+        "Prefiro comida sem pimenta."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Esa salsa tiene un sabor raro.",
+      "answers": [
+        "Esse molho tem um gosto esquisito."
+      ],
+      "hint": "Esquisito significa «raro». Para decir que algo está exquisito, puedes usar delicioso."
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu gosto de mandioca frita.",
+      "translation": "Me gusta la yuca frita.",
+      "accept": [
+        "Gosto de mandioca frita."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "gostar de",
+      "options": [
+        "yuca",
+        "gustar",
+        "picante"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "não gosto",
+          "no me gusta"
+        ],
+        [
+          "preferir",
+          "preferir"
+        ],
+        [
+          "esquisito",
+          "raro"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você gosta de mandioca?",
+          "translation": "¿Te gusta la yuca?"
+        },
+        {
+          "who": "user",
+          "text": "Eu gosto de mandioca frita.",
+          "translation": "Me gusta la yuca frita.",
+          "accept": [
+            "Gosto de mandioca frita."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Você gosta de comida apimentada?",
+          "translation": "¿Te gusta la comida picante?"
+        },
+        {
+          "who": "user",
+          "text": "Não gosto muito de pimenta.",
+          "translation": "No me gusta mucho el ají.",
+          "accept": [
+            "Eu não gosto muito de pimenta."
+          ]
+        }
+      ]
+    }
+  ]
+}

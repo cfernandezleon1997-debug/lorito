@@ -1,0 +1,145 @@
+{
+  "id": "pt-u2-l1",
+  "title": "Comidas e bebidas",
+  "goal": "Identifica comidas y bebidas para un almuerzo.",
+  "unitId": "pt-u2",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-almoco",
+      "term": "almoço",
+      "translation": "almuerzo",
+      "example": "O que tem pro almoço?"
+    },
+    {
+      "id": "pt-v-feijao",
+      "term": "feijão",
+      "translation": "frejol",
+      "example": "Tem arroz e feijão."
+    },
+    {
+      "id": "pt-v-suco",
+      "term": "suco",
+      "translation": "jugo",
+      "example": "Você quer suco de caju?"
+    },
+    {
+      "id": "pt-v-agua",
+      "term": "água",
+      "translation": "agua",
+      "example": "Água gelada, por favor."
+    },
+    {
+      "id": "pt-v-peixe",
+      "term": "peixe",
+      "translation": "pescado",
+      "example": "Hoje tem peixe grelhado."
+    },
+    {
+      "id": "pt-v-polvo",
+      "term": "polvo",
+      "translation": "pulpo",
+      "example": "A gente tem polvo também."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "O que tem pro almoço?",
+      "translation": "¿Qué hay de almuerzo?",
+      "accept": [
+        "O que tem para o almoço?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Hay arroz y frejoles.",
+      "answers": [
+        "Tem arroz e feijão."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você quer suco de caju?",
+      "translation": "¿Quieres jugo de marañón?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Agua fría, por favor.",
+      "answers": [
+        "Água gelada, por favor."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Hoje tem peixe grelhado.",
+      "translation": "Hoy hay pescado a la parrilla."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "También tenemos pulpo.",
+      "answers": [
+        "A gente tem polvo também."
+      ],
+      "hint": "Polvo en portugués significa «pulpo». El polvo que se acumula en casa es poeira."
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Tem arroz e feijão.",
+      "translation": "Hay arroz y frejoles."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "almoço",
+      "options": [
+        "almuerzo",
+        "frejol",
+        "jugo"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "água",
+          "agua"
+        ],
+        [
+          "peixe",
+          "pescado"
+        ],
+        [
+          "polvo",
+          "pulpo"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "O que tem pro almoço?",
+          "translation": "¿Qué hay de almuerzo?"
+        },
+        {
+          "who": "user",
+          "text": "Tem arroz e feijão.",
+          "translation": "Hay arroz y frejoles."
+        },
+        {
+          "who": "tutor",
+          "text": "Você quer suco de caju?",
+          "translation": "¿Quieres jugo de marañón?"
+        },
+        {
+          "who": "user",
+          "text": "Água gelada, por favor.",
+          "translation": "Agua fría, por favor."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "pt-u1-l3",
+  "title": "De onde você é?",
+  "goal": "Di de dónde eres y pregunta dónde vive alguien.",
+  "unitId": "pt-u1",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-de-onde",
+      "term": "de onde",
+      "translation": "de dónde",
+      "example": "De onde você é?"
+    },
+    {
+      "id": "pt-v-sou-de",
+      "term": "sou de",
+      "translation": "soy de",
+      "example": "Eu sou de Lima."
+    },
+    {
+      "id": "pt-v-morar",
+      "term": "morar",
+      "translation": "vivir",
+      "example": "Você mora em Lima?"
+    },
+    {
+      "id": "pt-v-em",
+      "term": "em",
+      "translation": "en",
+      "example": "Eu moro em Cusco."
+    },
+    {
+      "id": "pt-v-cidade",
+      "term": "cidade",
+      "translation": "ciudad",
+      "example": "Cusco é uma cidade linda."
+    },
+    {
+      "id": "pt-v-aqui",
+      "term": "aqui",
+      "translation": "aquí",
+      "example": "Minha família mora aqui."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "De onde você é?",
+      "translation": "¿De dónde eres?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Soy de Lima.",
+      "answers": [
+        "Eu sou de Lima.",
+        "Sou de Lima."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você mora em Lima?",
+      "translation": "¿Vives en Lima?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Vivo en Cusco.",
+      "answers": [
+        "Eu moro em Cusco.",
+        "Moro em Cusco."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Cusco é uma cidade linda.",
+      "translation": "Cusco es una ciudad linda."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi familia vive aquí.",
+      "answers": [
+        "Minha família mora aqui."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Eu sou de Lima.",
+      "translation": "Soy de Lima.",
+      "accept": [
+        "Sou de Lima."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "de onde",
+      "options": [
+        "vivir",
+        "soy de",
+        "de dónde"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "em",
+          "en"
+        ],
+        [
+          "cidade",
+          "ciudad"
+        ],
+        [
+          "aqui",
+          "aquí"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "De onde você é?",
+          "translation": "¿De dónde eres?"
+        },
+        {
+          "who": "user",
+          "text": "Eu sou de Lima.",
+          "translation": "Soy de Lima.",
+          "accept": [
+            "Sou de Lima."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Você mora em Lima?",
+          "translation": "¿Vives en Lima?"
+        },
+        {
+          "who": "user",
+          "text": "Eu moro em Cusco.",
+          "translation": "Vivo en Cusco.",
+          "accept": [
+            "Moro em Cusco."
+          ]
+        }
+      ]
+    }
+  ]
+}

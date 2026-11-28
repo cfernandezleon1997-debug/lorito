@@ -1,0 +1,141 @@
+{
+  "id": "pt-u2-l3",
+  "title": "Na padaria",
+  "goal": "Pide pan y elige otro producto en la panadería.",
+  "unitId": "pt-u2",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-pao-de-queijo",
+      "term": "pão de queijo",
+      "translation": "pan de queso",
+      "example": "Um pão de queijo, por favor."
+    },
+    {
+      "id": "pt-v-cafe",
+      "term": "café",
+      "translation": "café",
+      "example": "Você quer um café também?"
+    },
+    {
+      "id": "pt-v-cafe-com-leite",
+      "term": "café com leite",
+      "translation": "café con leche",
+      "example": "Quero um café com leite."
+    },
+    {
+      "id": "pt-v-na-hora",
+      "term": "na hora",
+      "translation": "en el momento",
+      "example": "A gente faz na hora."
+    },
+    {
+      "id": "pt-v-pao-frances",
+      "term": "pão francês",
+      "translation": "pan francés",
+      "example": "Dois pães franceses, por favor."
+    },
+    {
+      "id": "pt-v-bolo",
+      "term": "bolo",
+      "translation": "pastel",
+      "example": "Tem bolo de fubá hoje?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Um pão de queijo, por favor.",
+      "translation": "Un pan de queso, por favor."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Quieres un café también?",
+      "answers": [
+        "Você quer um café também?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Quero um café com leite.",
+      "translation": "Quiero un café con leche."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Lo preparamos en el momento.",
+      "answers": [
+        "A gente faz na hora."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Dois pães franceses, por favor.",
+      "translation": "Dos panes franceses, por favor."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Hay pastel de harina de maíz hoy?",
+      "answers": [
+        "Tem bolo de fubá hoje?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você quer um café também?",
+      "translation": "¿Quieres un café también?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "pão de queijo",
+      "options": [
+        "café con leche",
+        "café",
+        "pan de queso"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "na hora",
+          "en el momento"
+        ],
+        [
+          "pão francês",
+          "pan francés"
+        ],
+        [
+          "bolo",
+          "pastel"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você quer um café também?",
+          "translation": "¿Quieres un café también?"
+        },
+        {
+          "who": "user",
+          "text": "Quero um café com leite.",
+          "translation": "Quiero un café con leche."
+        },
+        {
+          "who": "tutor",
+          "text": "A gente faz na hora.",
+          "translation": "Lo preparamos en el momento."
+        },
+        {
+          "who": "user",
+          "text": "Um pão de queijo, por favor.",
+          "translation": "Un pan de queso, por favor."
+        }
+      ]
+    }
+  ]
+}

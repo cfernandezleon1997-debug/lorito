@@ -1,0 +1,105 @@
+{
+  "lang": "pt",
+  "title": "Portugués de Brasil",
+  "units": [
+    {
+      "id": "pt-u1",
+      "level": "A1",
+      "title": "Cumprimentos",
+      "description": "Preséntate y conversa sobre tus orígenes y tu familia.",
+      "lessons": [
+        {
+          "id": "pt-u1-l1",
+          "title": "Oi e tchau",
+          "goal": "Saluda y despídete en portugués brasileño."
+        },
+        {
+          "id": "pt-u1-l2",
+          "title": "Como você se chama?",
+          "goal": "Pregunta nombres y usa un apodo al presentarte."
+        },
+        {
+          "id": "pt-u1-l3",
+          "title": "De onde você é?",
+          "goal": "Di de dónde eres y pregunta dónde vive alguien."
+        },
+        {
+          "id": "pt-u1-l4",
+          "title": "Números e idade",
+          "goal": "Pregunta la edad y responde con números escritos en portugués."
+        },
+        {
+          "id": "pt-u1-l5",
+          "title": "Minha família",
+          "goal": "Presenta a tus familiares y pregunta por los de otra persona."
+        }
+      ]
+    },
+    {
+      "id": "pt-u2",
+      "level": "A1",
+      "title": "Comida",
+      "description": "Habla de tus gustos y pide comida en un local.",
+      "lessons": [
+        {
+          "id": "pt-u2-l1",
+          "title": "Comidas e bebidas",
+          "goal": "Identifica comidas y bebidas para un almuerzo."
+        },
+        {
+          "id": "pt-u2-l2",
+          "title": "Eu gosto de…",
+          "goal": "Habla de tus gustos y comenta una comida nueva."
+        },
+        {
+          "id": "pt-u2-l3",
+          "title": "Na padaria",
+          "goal": "Pide pan y elige otro producto en la panadería."
+        },
+        {
+          "id": "pt-u2-l4",
+          "title": "No restaurante",
+          "goal": "Pide una mesa, el menú y un plato."
+        },
+        {
+          "id": "pt-u2-l5",
+          "title": "A conta, por favor",
+          "goal": "Pide la cuenta y paga con el medio que prefieras."
+        }
+      ]
+    },
+    {
+      "id": "pt-u3",
+      "level": "A2",
+      "title": "Cidade e rotina",
+      "description": "Habla de tu rutina, oriéntate y comparte tus planes.",
+      "lessons": [
+        {
+          "id": "pt-u3-l1",
+          "title": "Minha rotina",
+          "goal": "Cuenta qué haces durante un día habitual."
+        },
+        {
+          "id": "pt-u3-l2",
+          "title": "Ônibus e metrô",
+          "goal": "Averigua dónde tomar el bus y cómo conectar con el metro."
+        },
+        {
+          "id": "pt-u3-l3",
+          "title": "Pedindo direções",
+          "goal": "Pide indicaciones y ubica un lugar por puntos de referencia."
+        },
+        {
+          "id": "pt-u3-l4",
+          "title": "Fazendo compras",
+          "goal": "Pregunta por el precio y la ubicación de un producto."
+        },
+        {
+          "id": "pt-u3-l5",
+          "title": "Planos para o fim de semana",
+          "goal": "Usa vou más infinitivo para contar tus planes."
+        }
+      ]
+    }
+  ]
+}

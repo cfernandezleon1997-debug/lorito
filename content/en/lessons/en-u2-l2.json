@@ -1,0 +1,145 @@
+{
+  "id": "en-u2-l2",
+  "title": "Me gusta / no me gusta",
+  "goal": "Di qué comidas te gustan y pregunta por preferencias.",
+  "unitId": "en-u2",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-like",
+      "term": "like",
+      "translation": "gustar",
+      "example": "Do you like soup?"
+    },
+    {
+      "id": "en-v-soup",
+      "term": "soup",
+      "translation": "sopa",
+      "example": "I like chicken soup."
+    },
+    {
+      "id": "en-v-spicy-food",
+      "term": "spicy food",
+      "translation": "comida picante",
+      "example": "Do you like spicy food?"
+    },
+    {
+      "id": "en-v-not-like",
+      "term": "not like",
+      "translation": "no gustar",
+      "example": "I don't like it."
+    },
+    {
+      "id": "en-v-salad",
+      "term": "salad",
+      "translation": "ensalada",
+      "example": "I like this salad."
+    },
+    {
+      "id": "en-v-favorite",
+      "term": "favorite",
+      "translation": "favorito",
+      "example": "Mango is my favorite fruit."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Do you like soup?",
+      "translation": "¿Te gusta la sopa?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Me gusta la sopa de pollo.",
+      "answers": [
+        "I like chicken soup."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Do you like spicy food?",
+      "translation": "¿Te gusta la comida picante?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "No me gusta.",
+      "answers": [
+        "I don't like it.",
+        "I do not like it."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "I like this salad.",
+      "translation": "Me gusta esta ensalada."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "El mango es mi fruta favorita.",
+      "answers": [
+        "Mango is my favorite fruit."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "I like chicken soup.",
+      "translation": "Me gusta la sopa de pollo."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "like",
+      "options": [
+        "sopa",
+        "gustar",
+        "comida picante"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "not like",
+          "no gustar"
+        ],
+        [
+          "salad",
+          "ensalada"
+        ],
+        [
+          "favorite",
+          "favorito"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Do you like soup?",
+          "translation": "¿Te gusta la sopa?"
+        },
+        {
+          "who": "user",
+          "text": "I like chicken soup.",
+          "translation": "Me gusta la sopa de pollo."
+        },
+        {
+          "who": "tutor",
+          "text": "Do you like spicy food?",
+          "translation": "¿Te gusta la comida picante?"
+        },
+        {
+          "who": "user",
+          "text": "I don't like it.",
+          "translation": "No me gusta.",
+          "accept": [
+            "I do not like it."
+          ]
+        }
+      ]
+    }
+  ]
+}

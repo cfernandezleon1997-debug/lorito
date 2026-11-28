@@ -1,0 +1,148 @@
+{
+  "id": "en-u1-l4",
+  "title": "Números y edad",
+  "goal": "Pregunta la edad y responde con números escritos en inglés.",
+  "unitId": "en-u1",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-how-old",
+      "term": "how old",
+      "translation": "cuántos años",
+      "example": "How old are you?"
+    },
+    {
+      "id": "en-v-twenty-one",
+      "term": "twenty one",
+      "translation": "veintiuno",
+      "example": "I'm twenty one years old."
+    },
+    {
+      "id": "en-v-birthday",
+      "term": "birthday",
+      "translation": "cumpleaños",
+      "example": "When is your birthday?"
+    },
+    {
+      "id": "en-v-in-may",
+      "term": "in May",
+      "translation": "en mayo",
+      "example": "My birthday is in May."
+    },
+    {
+      "id": "en-v-nineteen",
+      "term": "nineteen",
+      "translation": "diecinueve",
+      "example": "My brother is nineteen."
+    },
+    {
+      "id": "en-v-thirty",
+      "term": "thirty",
+      "translation": "treinta",
+      "example": "My cousin is thirty."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "How old are you?",
+      "translation": "¿Cuántos años tienes?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Tengo veintiún años.",
+      "answers": [
+        "I'm twenty one years old.",
+        "I am twenty-one years old."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "When is your birthday?",
+      "translation": "¿Cuándo es tu cumpleaños?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi cumpleaños es en mayo.",
+      "answers": [
+        "My birthday is in May."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "My brother is nineteen.",
+      "translation": "Mi hermano tiene diecinueve años."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi prima tiene treinta años.",
+      "answers": [
+        "My cousin is thirty."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "I'm twenty one years old.",
+      "translation": "Tengo veintiún años.",
+      "accept": [
+        "I am twenty-one years old."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "how old",
+      "options": [
+        "cuántos años",
+        "veintiuno",
+        "cumpleaños"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "in May",
+          "en mayo"
+        ],
+        [
+          "nineteen",
+          "diecinueve"
+        ],
+        [
+          "thirty",
+          "treinta"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "How old are you?",
+          "translation": "¿Cuántos años tienes?"
+        },
+        {
+          "who": "user",
+          "text": "I'm twenty one years old.",
+          "translation": "Tengo veintiún años.",
+          "accept": [
+            "I am twenty-one years old."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "When is your birthday?",
+          "translation": "¿Cuándo es tu cumpleaños?"
+        },
+        {
+          "who": "user",
+          "text": "My birthday is in May.",
+          "translation": "Mi cumpleaños es en mayo."
+        }
+      ]
+    }
+  ]
+}

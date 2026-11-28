@@ -1,0 +1,151 @@
+{
+  "id": "en-u1-l3",
+  "title": "¿De dónde eres?",
+  "goal": "Pregunta de dónde es alguien y di dónde vive.",
+  "unitId": "en-u1",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-where",
+      "term": "where",
+      "translation": "dónde",
+      "example": "Where are you from?"
+    },
+    {
+      "id": "en-v-from",
+      "term": "from",
+      "translation": "de",
+      "example": "I'm from Peru."
+    },
+    {
+      "id": "en-v-live",
+      "term": "live",
+      "translation": "vivir",
+      "example": "Do you live in Lima?"
+    },
+    {
+      "id": "en-v-in",
+      "term": "in",
+      "translation": "en",
+      "example": "I live in Cusco."
+    },
+    {
+      "id": "en-v-city",
+      "term": "city",
+      "translation": "ciudad",
+      "example": "It's a small city."
+    },
+    {
+      "id": "en-v-here",
+      "term": "here",
+      "translation": "aquí",
+      "example": "My friends live here."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Where are you from?",
+      "translation": "¿De dónde eres?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Soy de Perú.",
+      "answers": [
+        "I'm from Peru.",
+        "I am from Peru."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Do you live in Lima?",
+      "translation": "¿Vives en Lima?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Vivo en Cusco.",
+      "answers": [
+        "I live in Cusco."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "It's a small city.",
+      "translation": "Es una ciudad pequeña.",
+      "accept": [
+        "It is a small city."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mis amigos viven aquí.",
+      "answers": [
+        "My friends live here."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "I'm from Peru.",
+      "translation": "Soy de Perú.",
+      "accept": [
+        "I am from Peru."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "where",
+      "options": [
+        "vivir",
+        "de",
+        "dónde"
+      ],
+      "correct": 2
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "in",
+          "en"
+        ],
+        [
+          "city",
+          "ciudad"
+        ],
+        [
+          "here",
+          "aquí"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Where are you from?",
+          "translation": "¿De dónde eres?"
+        },
+        {
+          "who": "user",
+          "text": "I'm from Peru.",
+          "translation": "Soy de Perú.",
+          "accept": [
+            "I am from Peru."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Do you live in Lima?",
+          "translation": "¿Vives en Lima?"
+        },
+        {
+          "who": "user",
+          "text": "I live in Cusco.",
+          "translation": "Vivo en Cusco."
+        }
+      ]
+    }
+  ]
+}

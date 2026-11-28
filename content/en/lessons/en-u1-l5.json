@@ -1,0 +1,148 @@
+{
+  "id": "en-u1-l5",
+  "title": "Mi familia",
+  "goal": "Presenta a tu familia en una conversación breve.",
+  "unitId": "en-u1",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-sister",
+      "term": "sister",
+      "translation": "hermana",
+      "example": "Is she your sister?"
+    },
+    {
+      "id": "en-v-cousin",
+      "term": "cousin",
+      "translation": "primo o prima",
+      "example": "She's my cousin."
+    },
+    {
+      "id": "en-v-brothers",
+      "term": "brothers",
+      "translation": "hermanos",
+      "example": "Do you have brothers?"
+    },
+    {
+      "id": "en-v-one-brother",
+      "term": "one brother",
+      "translation": "un hermano",
+      "example": "I have one brother."
+    },
+    {
+      "id": "en-v-parents",
+      "term": "parents",
+      "translation": "padres",
+      "example": "My parents live nearby."
+    },
+    {
+      "id": "en-v-grandmother",
+      "term": "grandmother",
+      "translation": "abuela",
+      "example": "This is my grandmother."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Is she your sister?",
+      "translation": "¿Ella es tu hermana?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Ella es mi prima.",
+      "answers": [
+        "She's my cousin.",
+        "She is my cousin."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Do you have brothers?",
+      "translation": "¿Tienes hermanos?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Tengo un hermano.",
+      "answers": [
+        "I have one brother."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "My parents live nearby.",
+      "translation": "Mis padres viven cerca."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Ella es mi abuela.",
+      "answers": [
+        "This is my grandmother."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "She's my cousin.",
+      "translation": "Ella es mi prima.",
+      "accept": [
+        "She is my cousin."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "sister",
+      "options": [
+        "primo o prima",
+        "hermana",
+        "hermanos"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "one brother",
+          "un hermano"
+        ],
+        [
+          "parents",
+          "padres"
+        ],
+        [
+          "grandmother",
+          "abuela"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Is she your sister?",
+          "translation": "¿Ella es tu hermana?"
+        },
+        {
+          "who": "user",
+          "text": "She's my cousin.",
+          "translation": "Ella es mi prima.",
+          "accept": [
+            "She is my cousin."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Do you have brothers?",
+          "translation": "¿Tienes hermanos?"
+        },
+        {
+          "who": "user",
+          "text": "I have one brother.",
+          "translation": "Tengo un hermano."
+        }
+      ]
+    }
+  ]
+}

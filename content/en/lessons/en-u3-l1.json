@@ -1,0 +1,151 @@
+{
+  "id": "en-u3-l1",
+  "title": "En el aeropuerto",
+  "goal": "Encuentra tu puerta de embarque y confirma la hora.",
+  "unitId": "en-u3",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-flight",
+      "term": "flight",
+      "translation": "vuelo",
+      "example": "I have a flight to Lima."
+    },
+    {
+      "id": "en-v-boarding-pass",
+      "term": "boarding pass",
+      "translation": "pase de abordar",
+      "example": "May I see your boarding pass?"
+    },
+    {
+      "id": "en-v-gate",
+      "term": "gate",
+      "translation": "puerta de embarque",
+      "example": "Which gate should I go to?"
+    },
+    {
+      "id": "en-v-boarding",
+      "term": "boarding",
+      "translation": "embarque",
+      "example": "Boarding starts at nine."
+    },
+    {
+      "id": "en-v-carry-on",
+      "term": "carry-on",
+      "translation": "equipaje de mano",
+      "example": "Is this my carry-on allowance?"
+    },
+    {
+      "id": "en-v-delayed",
+      "term": "delayed",
+      "translation": "retrasado",
+      "example": "My flight is delayed again."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "I have a flight to Lima.",
+      "translation": "Tengo un vuelo a Lima."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Puedo ver su pase de abordar?",
+      "answers": [
+        "May I see your boarding pass?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Which gate should I go to?",
+      "translation": "¿A qué puerta debo ir?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "El embarque comienza a las nueve.",
+      "answers": [
+        "Boarding starts at nine."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Is this my carry-on allowance?",
+      "translation": "¿Esto es lo que puedo llevar como equipaje de mano?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi vuelo está retrasado otra vez.",
+      "answers": [
+        "My flight is delayed again."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "May I see your boarding pass?",
+      "translation": "¿Puedo ver su pase de abordar?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "flight",
+      "options": [
+        "vuelo",
+        "pase de abordar",
+        "puerta de embarque"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "boarding",
+          "embarque"
+        ],
+        [
+          "carry-on",
+          "equipaje de mano"
+        ],
+        [
+          "delayed",
+          "retrasado"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "May I see your boarding pass?",
+          "translation": "¿Puedo ver su pase de abordar?"
+        },
+        {
+          "who": "user",
+          "text": "Sure. Which gate should I go to?",
+          "translation": "Claro. ¿A qué puerta debo ir?"
+        },
+        {
+          "who": "tutor",
+          "text": "Gate eight. Boarding starts at nine.",
+          "translation": "A la puerta ocho. El embarque comienza a las nueve."
+        },
+        {
+          "who": "user",
+          "text": "Thanks. Is my flight on time?",
+          "translation": "Gracias. ¿Mi vuelo sale a tiempo?"
+        },
+        {
+          "who": "tutor",
+          "text": "Yes, your flight is on time.",
+          "translation": "Sí, su vuelo sale a tiempo."
+        },
+        {
+          "who": "user",
+          "text": "Great. Thank you!",
+          "translation": "¡Qué bien! ¡Gracias!"
+        }
+      ]
+    }
+  ]
+}

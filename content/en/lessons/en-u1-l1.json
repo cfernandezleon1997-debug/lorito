@@ -1,0 +1,148 @@
+{
+  "id": "en-u1-l1",
+  "title": "Hola y adiós",
+  "goal": "Saluda y despídete según el momento del día.",
+  "unitId": "en-u1",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-hello",
+      "term": "hello",
+      "translation": "hola",
+      "example": "Hello, Maya!"
+    },
+    {
+      "id": "en-v-good-morning",
+      "term": "good morning",
+      "translation": "buenos días",
+      "example": "Good morning, Leo!"
+    },
+    {
+      "id": "en-v-how-are-you",
+      "term": "how are you",
+      "translation": "cómo estás",
+      "example": "How are you today?"
+    },
+    {
+      "id": "en-v-fine",
+      "term": "fine",
+      "translation": "bien",
+      "example": "I'm fine, thanks."
+    },
+    {
+      "id": "en-v-see-you",
+      "term": "see you",
+      "translation": "nos vemos",
+      "example": "See you tomorrow!"
+    },
+    {
+      "id": "en-v-good-night",
+      "term": "good night",
+      "translation": "buenas noches",
+      "example": "Good night, everyone!"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Hello, Maya!",
+      "translation": "¡Hola, Maya!",
+      "accept": [
+        "Hi, Maya!"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¡Buenos días, Leo!",
+      "answers": [
+        "Good morning, Leo!"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "How are you today?",
+      "translation": "¿Cómo estás hoy?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Estoy bien, gracias.",
+      "answers": [
+        "I'm fine, thanks.",
+        "I am fine, thanks."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "See you tomorrow!",
+      "translation": "¡Nos vemos mañana!"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¡Buenas noches a todos!",
+      "answers": [
+        "Good night, everyone!"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Good morning, Leo!",
+      "translation": "¡Buenos días, Leo!"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "hello",
+      "options": [
+        "hola",
+        "buenos días",
+        "cómo estás"
+      ],
+      "correct": 0
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "fine",
+          "bien"
+        ],
+        [
+          "see you",
+          "nos vemos"
+        ],
+        [
+          "good night",
+          "buenas noches"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Good morning, Leo!",
+          "translation": "¡Buenos días, Leo!"
+        },
+        {
+          "who": "user",
+          "text": "Hello, Maya! How are you?",
+          "translation": "¡Hola, Maya! ¿Cómo estás?",
+          "accept": [
+            "Hi, Maya! How are you?"
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "I'm fine, thanks. See you tomorrow!",
+          "translation": "Estoy bien, gracias. ¡Nos vemos mañana!"
+        },
+        {
+          "who": "user",
+          "text": "See you tomorrow!",
+          "translation": "¡Nos vemos mañana!"
+        }
+      ]
+    }
+  ]
+}

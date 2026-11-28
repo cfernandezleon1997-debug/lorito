@@ -1,0 +1,151 @@
+{
+  "id": "pt-u2-l5",
+  "title": "A conta, por favor",
+  "goal": "Pide la cuenta y paga con el medio que prefieras.",
+  "unitId": "pt-u2",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-conta",
+      "term": "conta",
+      "translation": "cuenta",
+      "example": "A conta, por favor."
+    },
+    {
+      "id": "pt-v-pagar",
+      "term": "pagar",
+      "translation": "pagar",
+      "example": "Como você quer pagar?"
+    },
+    {
+      "id": "pt-v-cartao",
+      "term": "cartão",
+      "translation": "tarjeta",
+      "example": "Posso pagar com cartão?"
+    },
+    {
+      "id": "pt-v-dinheiro",
+      "term": "dinheiro",
+      "translation": "efectivo",
+      "example": "Pode ser cartão ou dinheiro."
+    },
+    {
+      "id": "pt-v-troco",
+      "term": "troco",
+      "translation": "vuelto",
+      "example": "Aqui está o seu troco."
+    },
+    {
+      "id": "pt-v-nota-fiscal",
+      "term": "nota fiscal",
+      "translation": "comprobante",
+      "example": "Pode me dar a nota fiscal?"
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "A conta, por favor.",
+      "translation": "La cuenta, por favor."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Cómo quieres pagar?",
+      "answers": [
+        "Como você quer pagar?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Posso pagar com cartão?",
+      "translation": "¿Puedo pagar con tarjeta?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Puede ser con tarjeta o en efectivo.",
+      "answers": [
+        "Pode ser cartão ou dinheiro."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Aqui está o seu troco.",
+      "translation": "Aquí está tu vuelto."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Me puede dar el comprobante?",
+      "answers": [
+        "Pode me dar a nota fiscal?"
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Como você quer pagar?",
+      "translation": "¿Cómo quieres pagar?"
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "conta",
+      "options": [
+        "pagar",
+        "cuenta",
+        "tarjeta"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "dinheiro",
+          "efectivo"
+        ],
+        [
+          "troco",
+          "vuelto"
+        ],
+        [
+          "nota fiscal",
+          "comprobante"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Você quer mais alguma coisa?",
+          "translation": "¿Quieres algo más?"
+        },
+        {
+          "who": "user",
+          "text": "A conta, por favor.",
+          "translation": "La cuenta, por favor."
+        },
+        {
+          "who": "tutor",
+          "text": "Pode ser cartão ou dinheiro.",
+          "translation": "Puede ser con tarjeta o en efectivo."
+        },
+        {
+          "who": "user",
+          "text": "Posso pagar com cartão?",
+          "translation": "¿Puedo pagar con tarjeta?"
+        },
+        {
+          "who": "tutor",
+          "text": "Pode sim. Vou trazer a máquina.",
+          "translation": "Sí, voy a traer el lector."
+        },
+        {
+          "who": "user",
+          "text": "Pode me dar a nota fiscal?",
+          "translation": "¿Me puede dar el comprobante?"
+        }
+      ]
+    }
+  ]
+}

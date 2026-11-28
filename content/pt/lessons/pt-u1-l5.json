@@ -1,0 +1,141 @@
+{
+  "id": "pt-u1-l5",
+  "title": "Minha família",
+  "goal": "Presenta a tus familiares y pregunta por los de otra persona.",
+  "unitId": "pt-u1",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-irma",
+      "term": "irmã",
+      "translation": "hermana",
+      "example": "Ela é sua irmã?"
+    },
+    {
+      "id": "pt-v-prima",
+      "term": "prima",
+      "translation": "prima",
+      "example": "Ela é minha prima."
+    },
+    {
+      "id": "pt-v-irmaos",
+      "term": "irmãos",
+      "translation": "hermanos",
+      "example": "Você tem irmãos?"
+    },
+    {
+      "id": "pt-v-irmao",
+      "term": "irmão",
+      "translation": "hermano",
+      "example": "Tenho um irmão mais novo."
+    },
+    {
+      "id": "pt-v-avo",
+      "term": "avó",
+      "translation": "abuela",
+      "example": "Minha avó mora perto."
+    },
+    {
+      "id": "pt-v-pais",
+      "term": "pais",
+      "translation": "padres",
+      "example": "Meus pais moram aqui."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Ela é sua irmã?",
+      "translation": "¿Ella es tu hermana?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Ella es mi prima.",
+      "answers": [
+        "Ela é minha prima."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Você tem irmãos?",
+      "translation": "¿Tienes hermanos?"
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Tengo un hermano menor.",
+      "answers": [
+        "Tenho um irmão mais novo."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Minha avó mora perto.",
+      "translation": "Mi abuela vive cerca."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mis padres viven aquí.",
+      "answers": [
+        "Meus pais moram aqui."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Ela é minha prima.",
+      "translation": "Ella es mi prima."
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "irmã",
+      "options": [
+        "prima",
+        "hermana",
+        "hermanos"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "irmão",
+          "hermano"
+        ],
+        [
+          "avó",
+          "abuela"
+        ],
+        [
+          "pais",
+          "padres"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Ela é sua irmã?",
+          "translation": "¿Ella es tu hermana?"
+        },
+        {
+          "who": "user",
+          "text": "Ela é minha prima.",
+          "translation": "Ella es mi prima."
+        },
+        {
+          "who": "tutor",
+          "text": "Você tem irmãos?",
+          "translation": "¿Tienes hermanos?"
+        },
+        {
+          "who": "user",
+          "text": "Tenho um irmão mais novo.",
+          "translation": "Tengo un hermano menor."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+{
+  "id": "en-u1-l2",
+  "title": "¿Cómo te llamas?",
+  "goal": "Pregunta y di tu nombre en una presentación.",
+  "unitId": "en-u1",
+  "lang": "en",
+  "vocab": [
+    {
+      "id": "en-v-name",
+      "term": "name",
+      "translation": "nombre",
+      "example": "What's your name?"
+    },
+    {
+      "id": "en-v-my-name",
+      "term": "my name",
+      "translation": "mi nombre",
+      "example": "My name is Rosa."
+    },
+    {
+      "id": "en-v-nice-to-meet-you",
+      "term": "nice to meet you",
+      "translation": "mucho gusto",
+      "example": "Nice to meet you, Rosa."
+    },
+    {
+      "id": "en-v-too",
+      "term": "too",
+      "translation": "también",
+      "example": "Nice to meet you, too."
+    },
+    {
+      "id": "en-v-call-me",
+      "term": "call me",
+      "translation": "llámame",
+      "example": "Call me Dani."
+    },
+    {
+      "id": "en-v-last-name",
+      "term": "last name",
+      "translation": "apellido",
+      "example": "My last name is Flores."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "What's your name?",
+      "translation": "¿Cómo te llamas?",
+      "accept": [
+        "What is your name?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Me llamo Rosa.",
+      "answers": [
+        "My name is Rosa.",
+        "I'm Rosa.",
+        "I am Rosa."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Nice to meet you, Rosa.",
+      "translation": "Mucho gusto, Rosa."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Igualmente.",
+      "answers": [
+        "Nice to meet you, too."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Call me Dani.",
+      "translation": "Llámame Dani."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi apellido es Flores.",
+      "answers": [
+        "My last name is Flores."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "My name is Rosa.",
+      "translation": "Me llamo Rosa.",
+      "accept": [
+        "I'm Rosa.",
+        "I am Rosa."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "name",
+      "options": [
+        "mi nombre",
+        "nombre",
+        "mucho gusto"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "too",
+          "también"
+        ],
+        [
+          "call me",
+          "llámame"
+        ],
+        [
+          "last name",
+          "apellido"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "What's your name?",
+          "translation": "¿Cómo te llamas?"
+        },
+        {
+          "who": "user",
+          "text": "My name is Rosa.",
+          "translation": "Me llamo Rosa.",
+          "accept": [
+            "I'm Rosa.",
+            "I am Rosa."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Nice to meet you, Rosa.",
+          "translation": "Mucho gusto, Rosa."
+        },
+        {
+          "who": "user",
+          "text": "Nice to meet you, too.",
+          "translation": "Igualmente."
+        }
+      ]
+    }
+  ]
+}

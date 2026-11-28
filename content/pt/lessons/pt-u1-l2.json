@@ -1,0 +1,154 @@
+{
+  "id": "pt-u1-l2",
+  "title": "Como você se chama?",
+  "goal": "Pregunta nombres y usa un apodo al presentarte.",
+  "unitId": "pt-u1",
+  "lang": "pt",
+  "vocab": [
+    {
+      "id": "pt-v-chamar",
+      "term": "chamar",
+      "translation": "llamarse",
+      "example": "Como você se chama?"
+    },
+    {
+      "id": "pt-v-nome",
+      "term": "nome",
+      "translation": "nombre",
+      "example": "Meu nome é Ana."
+    },
+    {
+      "id": "pt-v-apelido",
+      "term": "apelido",
+      "translation": "apodo",
+      "example": "Você tem um apelido?"
+    },
+    {
+      "id": "pt-v-pode-me-chamar",
+      "term": "pode me chamar",
+      "translation": "puedes llamarme",
+      "example": "Pode me chamar de Aninha."
+    },
+    {
+      "id": "pt-v-prazer",
+      "term": "prazer",
+      "translation": "mucho gusto",
+      "example": "Prazer em conhecer você."
+    },
+    {
+      "id": "pt-v-sobrenome",
+      "term": "sobrenome",
+      "translation": "apellido",
+      "example": "Meu sobrenome é Lima."
+    }
+  ],
+  "steps": [
+    {
+      "type": "listen_repeat",
+      "text": "Como você se chama?",
+      "translation": "¿Cómo te llamas?",
+      "accept": [
+        "Qual é seu nome?"
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Me llamo Ana.",
+      "answers": [
+        "Meu nome é Ana.",
+        "Eu me chamo Ana."
+      ]
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "¿Tienes un apodo?",
+      "answers": [
+        "Você tem um apelido?"
+      ],
+      "hint": "Apelido significa «apodo». Para decir «apellido», usa sobrenome."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Puedes llamarme Aninha.",
+      "answers": [
+        "Pode me chamar de Aninha."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Prazer em conhecer você.",
+      "translation": "Mucho gusto."
+    },
+    {
+      "type": "speak_translate",
+      "prompt": "Mi apellido es Lima.",
+      "answers": [
+        "Meu sobrenome é Lima."
+      ]
+    },
+    {
+      "type": "listen_repeat",
+      "text": "Meu nome é Ana.",
+      "translation": "Me llamo Ana.",
+      "accept": [
+        "Eu me chamo Ana."
+      ]
+    },
+    {
+      "type": "choice",
+      "question": "¿Qué significa la expresión que escuchas?",
+      "audio": "chamar",
+      "options": [
+        "nombre",
+        "llamarse",
+        "apodo"
+      ],
+      "correct": 1
+    },
+    {
+      "type": "match",
+      "pairs": [
+        [
+          "pode me chamar",
+          "puedes llamarme"
+        ],
+        [
+          "prazer",
+          "mucho gusto"
+        ],
+        [
+          "sobrenome",
+          "apellido"
+        ]
+      ]
+    },
+    {
+      "type": "dialogue",
+      "lines": [
+        {
+          "who": "tutor",
+          "text": "Como você se chama?",
+          "translation": "¿Cómo te llamas?"
+        },
+        {
+          "who": "user",
+          "text": "Meu nome é Ana.",
+          "translation": "Me llamo Ana.",
+          "accept": [
+            "Eu me chamo Ana."
+          ]
+        },
+        {
+          "who": "tutor",
+          "text": "Você tem um apelido?",
+          "translation": "¿Tienes un apodo?"
+        },
+        {
+          "who": "user",
+          "text": "Pode me chamar de Aninha.",
+          "translation": "Puedes llamarme Aninha."
+        }
+      ]
+    }
+  ]
+}
