@@ -260,9 +260,9 @@ test("cambiar aiMode durante una respuesta: la respuesta en vuelo termina y el s
   assert.equal(calls.length, 1);
 });
 
-test("validación de ChatReply del proxy: roast prohibido → null, amable sin roast, malestar sin roast", async () => {
+test("política del proxy: roast prohibido → null, amable sin roast, malestar sin roast", async () => {
   setup({ sincere: true });
-  const chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+  let chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
   handler = () => jsonResponse(200, okReply({ roast_es: "Hablas como cholo, causa.", mood: "smug" }));
   assert.equal((await chat.send("I wants pizza")).roast_es, null);
   handler = () => jsonResponse(200, okReply({ roast_es: "Ese inglés está más gordo que tu tío.", mood: "smug" }));
@@ -271,15 +271,115 @@ test("validación de ChatReply del proxy: roast prohibido → null, amable sin r
   const distress = await chat.send("Estoy triste, ya no puedo más");
   assert.equal(distress.roast_es, null);
   assert.ok(["happy", "sad"].includes(distress.mood));
-  handler = () => jsonResponse(200, okReply({ roast_es: "Asu, esa -s sobra.", mood: "smug" }));
-  const stop = await chat.send("please stop the jokes");
-  assert.equal(stop.roast_es, null);
   handler = () => jsonResponse(200, okReply({ reply: "You are a maricón", mood: "happy" }));
   await rejects(chat.send("Hello"), "blocked");
-  handler = () => jsonResponse(200, okReply({ mood: "furioso", corrections: [{ wrong: "a" }, ...okReply().corrections, ...okReply().corrections, ...okReply().corrections] }));
-  const fixed = await chat.send("Hello");
-  assert.equal(fixed.corrections.length, 2);
-  assert.ok(["smug", "happy", "sad", "shock"].includes(fixed.mood));
+  chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+  handler = () => jsonResponse(200, okReply({ corrections: [...okReply().corrections, ...okReply().corrections, ...okReply().corrections] }));
+  assert.equal((await chat.send("Hello")).corrections.length, 2, "como máximo 2 correcciones");
+});
+
+test("ChatReply incompleto o con tipos incorrectos → network, sin historial ni cuota (proxy y ownKey)", async () => {
+  const base = okReply();
+  const without = key => { const r = { ...base }; delete r[key]; return r; };
+  const invalid = [
+    { reply: "Hello?", reply_es: "¿Hola?" },
+    without("reply"), without("reply_es"), without("corrections"), without("roast_es"), without("mood"),
+    { ...base, reply: 42 }, { ...base, reply: "   " }, { ...base, reply_es: "" }, { ...base, reply_es: null },
+    { ...base, corrections: "none" }, { ...base, corrections: [{ wrong: "a", right: "b" }] },
+    { ...base, corrections: [{ wrong: "a", right: 3, explanation_es: "x" }] }, { ...base, corrections: [null] },
+    { ...base, roast_es: 7 }, { ...base, roast_es: undefined }, { ...base, mood: "furioso" }, { ...base, mood: null },
+    [base], "texto", null,
+  ];
+  for (const mode of ["proxy", "ownKey"]) {
+    for (const bad of invalid) {
+      setup({ aiMode: mode, ownApiKey: "k" });
+      handler = () => (mode === "proxy" ? jsonResponse(200, bad) : jsonResponse(200, geminiResponse(JSON.stringify(bad))));
+      const chat = createChatSession({ lang: "en", level: "A1", persona: "amable" });
+      await rejects(chat.send("Hello"), "network");
+      assert.deepEqual(chat.history, [], `${mode}: ${JSON.stringify(bad)}`);
+      assert.equal(aiCount(), 0, `${mode}: ${JSON.stringify(bad)}`);
+    }
+  }
+});
+
+test("cuota local compartida: dos sesiones simultáneas con 19 consumidos no pasan de 20", async () => {
+  setup();
+  update(draft => { draft.aiUsage = { date: todayLocal(), count: CONFIG.dailyAiLimit - 1 }; });
+  const pending = deferred();
+  handler = () => pending.promise;
+  const a = createChatSession({ lang: "en", level: "A1", persona: "amable" });
+  const b = createChatSession({ lang: "pt", level: "A1", persona: "amable" });
+  const pa = a.send("Hello");
+  const pb = b.send("Oi");
+  await rejects(pb, "quota_user");
+  pending.resolve(jsonResponse(200, okReply()));
+  await pa;
+  assert.equal(calls.length, 1, "la segunda sesión no llega a la red");
+  assert.equal(aiCount(), CONFIG.dailyAiLimit);
+  assert.deepEqual(b.history, []);
+  await rejects(b.send("Oi"), "quota_user");
+});
+
+test("cuota local: un fallo libera el turno reservado sin consumir cuota", async () => {
+  setup();
+  update(draft => { draft.aiUsage = { date: todayLocal(), count: CONFIG.dailyAiLimit - 1 }; });
+  const failing = deferred();
+  handler = () => failing.promise;
+  const a = createChatSession({ lang: "en", level: "A1", persona: "amable" });
+  const b = createChatSession({ lang: "en", level: "A1", persona: "amable" });
+  const pa = a.send("Hello");
+  await rejects(b.send("Hi"), "quota_user");
+  failing.resolve(jsonResponse(502, { code: "upstream" }));
+  await rejects(pa, "network");
+  assert.equal(aiCount(), CONFIG.dailyAiLimit - 1, "el fallo no consume cuota");
+  handler = () => { throw new TypeError("offline"); };
+  await rejects(b.send("Hi"), "network");
+  assert.equal(aiCount(), CONFIG.dailyAiLimit - 1);
+  handler = () => jsonResponse(200, { reply: "Hello?", reply_es: "¿Hola?" });
+  await rejects(b.send("Hi"), "network");
+  handler = () => jsonResponse(200, okReply());
+  await b.send("Hi");
+  assert.equal(aiCount(), CONFIG.dailyAiLimit, "el turno liberado queda disponible");
+});
+
+test("Modo Sin Filtro: ataque a la persona y «No te burles de mí» suprimen el roast el resto de la sesión", async () => {
+  setup({ sincere: true });
+  const chat = createChatSession({ lang: "en", level: "A1", persona: "sincero" });
+  handler = () => jsonResponse(200, okReply({ roast_es: "Eres un desastre, causa.", mood: "smug" }));
+  let reply = await chat.send("I wants pizza");
+  assert.equal(reply.roast_es, null, "ataque a la persona sin malestar");
+  reply = await chat.send("No te burles de mí");
+  assert.equal(reply.roast_es, null);
+  assert.ok(["happy", "sad"].includes(reply.mood));
+  handler = () => jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" }));
+  reply = await chat.send("I wants a juice");
+  assert.equal(reply.roast_es, null, "la petición de parar sigue vigente en la sesión");
+  assert.ok(["happy", "sad"].includes(reply.mood));
+  chat.reset();
+  reply = await chat.send("I wants a juice");
+  assert.equal(reply.roast_es, "Asu mare, esa -s sobra, causa.", "reset() reabre el modo");
+  assert.equal(reply.mood, "smug");
+});
+
+test("Modo Sin Filtro: malestar o petición de parar en es/en/pt suprime el roast", async () => {
+  const messages = [
+    "No te burles de mí", "Deja de burlarte, porfa", "Ya basta", "Me siento humillado", "Estoy mal, me quiero ir",
+    "Para ya, no es gracioso", "Don't make fun of me", "Please stop", "Stop mocking me", "I'm sad", "Not funny",
+    "Leave me alone", "Para de me zoar", "Não tem graça", "Estou triste", "Chega", "Me sinto mal", "Quero parar",
+  ];
+  for (const text of messages) {
+    setup({ sincere: true });
+    handler = () => jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "shock" }));
+    const reply = await createChatSession({ lang: "pt", level: "A1", persona: "sincero" }).send(text);
+    assert.equal(reply.roast_es, null, text);
+    assert.ok(["happy", "sad"].includes(reply.mood), text);
+  }
+  setup({ sincere: true });
+  handler = () => jsonResponse(200, okReply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" }));
+  for (const text of ["I am going to the bus stop", "Eu vou para casa", "Me gusta el fútbol"]) {
+    const reply = await createChatSession({ lang: "en", level: "A1", persona: "sincero" }).send(text);
+    assert.equal(reply.roast_es, "Asu mare, esa -s sobra, causa.", `falso positivo: ${text}`);
+  }
 });
 
 test("ownKey: Gemini directo con header x-goog-api-key y sin clave en la URL", async () => {

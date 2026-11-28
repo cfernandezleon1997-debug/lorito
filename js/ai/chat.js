@@ -9,9 +9,10 @@
 import { CONFIG } from "../../config.js";
 import { storage } from "../core/storage.js";
 import { canUseAi, getState, registerAiMessage } from "../core/state.js";
+import { todayLocal } from "../core/dates.js";
 import {
   GEMINI_BASE_URL, buildGeminiBody, classifyGeminiError, extractGeminiText, parseJsonLoose,
-  sanitizeReply, withoutRoast,
+  sanitizeReply, shouldSuppressRoast, withoutRoast,
 } from "./gemini.js";
 
 export { buildGeminiBody } from "./gemini.js";
@@ -106,8 +107,10 @@ async function readJson(response) {
   }
 }
 
-function toReplyOrThrow(raw, persona, lastUserText) {
-  const result = sanitizeReply(raw, { persona, lastUserText });
+const userTextsOf = messages => messages.filter(m => m.role === "user").map(m => m.text);
+
+function toReplyOrThrow(raw, persona, messages) {
+  const result = sanitizeReply(raw, { persona, userTexts: userTextsOf(messages) });
   if (result.ok) return result.reply;
   if (result.reason === "blocked") throw chatError("blocked", MESSAGES.blocked);
   throw chatError("network", MESSAGES.invalid);
@@ -128,7 +131,7 @@ async function sendViaProxy({ lang, level, persona, topic, messages }) {
     body: JSON.stringify(body),
   });
   const data = await readJson(response);
-  if (response.ok) return toReplyOrThrow(data, persona, messages.at(-1).text);
+  if (response.ok) return toReplyOrThrow(data, persona, messages);
   switch (response.status) {
     case 429:
       if (data?.code === "quota_global") throw chatError("quota_global", MESSAGES.quota_global);
@@ -177,7 +180,7 @@ async function sendViaOwnKey({ lang, level, persona, topic, messages }, apiKey) 
   }
   const extracted = extractGeminiText(data);
   if (extracted.blocked) throw chatError("blocked", MESSAGES.blocked);
-  return toReplyOrThrow(parseJsonLoose(extracted.text), persona, messages.at(-1).text);
+  return toReplyOrThrow(parseJsonLoose(extracted.text), persona, messages);
 }
 
 const CONTRACT_CODES = new Set(["quota_user", "quota_global", "network", "blocked", "bad_key", "disabled", "too_long"]);
@@ -187,6 +190,30 @@ function normalizeError(error) {
     return chatError(error.code, error.message_es);
   }
   return chatError("network", MESSAGES.network);
+}
+
+/**
+ * Turnos locales reservados por envíos en vuelo de TODAS las sesiones. La cuota del núcleo solo
+ * se registra al recibir una respuesta válida; la reserva evita que sesiones simultáneas superen
+ * CONFIG.dailyAiLimit y se libera siempre, con éxito o con error.
+ */
+let reservedTurns = 0;
+
+function reserveLocalTurn() {
+  const { aiUsage } = getState();
+  const used = aiUsage?.date === todayLocal() ? aiUsage.count : 0;
+  const limit = CONFIG.dailyAiLimit ?? 20;
+  if (!canUseAi() || used + reservedTurns >= limit) {
+    throw chatError("quota_user", MESSAGES.quota_local(limit));
+  }
+  reservedTurns += 1;
+  let released = false;
+  return () => {
+    if (!released) {
+      released = true;
+      reservedTurns -= 1;
+    }
+  };
 }
 
 /** Persona efectiva: la sincera exige edad confirmada, modo activo y que la sesión la pida. */
@@ -207,6 +234,7 @@ export function createChatSession({ lang, level, persona, topic }) {
   let history = [];
   let epoch = 0;
   let queue = Promise.resolve();
+  let roastStopped = false;
 
   async function run(userText, sentEpoch) {
     if (sentEpoch !== epoch) throw chatError("disabled", MESSAGES.disabled_reset);
@@ -219,26 +247,32 @@ export function createChatSession({ lang, level, persona, topic }) {
     const maxChars = CONFIG.maxUserChars ?? 300;
     const text = typeof userText === "string" ? userText.trim() : "";
     if (!text || text.length > maxChars) throw chatError("too_long", MESSAGES.too_long(maxChars));
-    if (!canUseAi()) throw chatError("quota_user", MESSAGES.quota_local(CONFIG.dailyAiLimit ?? 20));
 
-    const sentPersona = effectivePersona(persona);
-    let messages = [...history, { role: "user", text }].slice(-MAX_HISTORY);
-    while (messages.length && messages[0].role !== "user") messages = messages.slice(1);
-    const request = { lang, level, persona: sentPersona, topic, messages };
+    // Pedir parar o mostrar malestar apaga el roast durante el resto de la sesión (hasta reset).
+    if (shouldSuppressRoast([text])) roastStopped = true;
+    const release = reserveLocalTurn();
+    try {
+      const sentPersona = effectivePersona(persona);
+      let messages = [...history, { role: "user", text }].slice(-MAX_HISTORY);
+      while (messages.length && messages[0].role !== "user") messages = messages.slice(1);
+      const request = { lang, level, persona: sentPersona, topic, messages };
 
-    let reply = mode === "proxy"
-      ? await sendViaProxy(request)
-      : await sendViaOwnKey(request, settings.ownApiKey);
+      let reply = mode === "proxy"
+        ? await sendViaProxy(request)
+        : await sendViaOwnKey(request, settings.ownApiKey);
 
-    // Revocación en vuelo: si se reinició la charla o ya no aplica la persona sincera, sin roast.
-    const stale = sentEpoch !== epoch;
-    if (stale || effectivePersona(persona) !== "sincero") reply = withoutRoast(reply);
+      // Revocación en vuelo: charla reiniciada, persona sincera ya no vigente o petición de parar.
+      const stale = sentEpoch !== epoch;
+      if (stale || roastStopped || effectivePersona(persona) !== "sincero") reply = withoutRoast(reply);
 
-    registerAiMessage();
-    if (!stale) {
-      history = [...history, { role: "user", text }, { role: "model", text: reply.reply }].slice(-MAX_HISTORY);
+      registerAiMessage();
+      if (!stale) {
+        history = [...history, { role: "user", text }, { role: "model", text: reply.reply }].slice(-MAX_HISTORY);
+      }
+      return reply;
+    } finally {
+      release();
     }
-    return reply;
   }
 
   return {
@@ -256,6 +290,7 @@ export function createChatSession({ lang, level, persona, topic }) {
     reset() {
       epoch += 1;
       history = [];
+      roastStopped = false;
     },
   };
 }

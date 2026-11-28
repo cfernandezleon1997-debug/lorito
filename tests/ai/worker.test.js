@@ -289,6 +289,80 @@ wtest("nunca registra el contenido de los mensajes ni el secreto", () => {
   assert.ok(!text.includes(SECRET));
 });
 
+wtest("ChatReply inválido de Gemini → 502 upstream", async () => {
+  const base = reply();
+  const without = key => { const r = { ...base }; delete r[key]; return r; };
+  for (const bad of [
+    { reply: "Hello?", reply_es: "¿Hola?" }, without("corrections"), without("roast_es"), without("mood"),
+    { ...base, mood: "furioso" }, { ...base, reply: 5 }, { ...base, corrections: [{ wrong: "a" }] }, { ...base, roast_es: 3 },
+  ]) {
+    upstreamHandler = () => geminiOk(bad);
+    const res = await worker.default.fetch(post(validBody()), makeEnv());
+    assert.equal(res.status, 502, JSON.stringify(bad));
+    assert.deepEqual(await res.json(), { code: "upstream" });
+  }
+});
+
+wtest("Modo Sin Filtro: ataques a la persona y peticiones de parar en el historial suprimen el roast", async () => {
+  upstreamHandler = () => geminiOk(reply({ roast_es: "Eres un desastre, causa.", mood: "smug" }));
+  let res = await worker.default.fetch(post(validBody({ persona: "sincero" })), makeEnv());
+  assert.equal((await res.json()).roast_es, null);
+  upstreamHandler = () => geminiOk(reply({ roast_es: "Asu mare, esa -s sobra, causa.", mood: "smug" }));
+  const history = [
+    { role: "user", text: "No te burles de mí" }, { role: "model", text: "Okay, sorry! What do you like?" },
+    { role: "user", text: "I likes pizza" },
+  ];
+  res = await worker.default.fetch(post(validBody({ persona: "sincero", messages: history })), makeEnv());
+  const data = await res.json();
+  assert.equal(data.roast_es, null, "una petición previa en la ventana sigue vigente");
+  assert.ok(["happy", "sad"].includes(data.mood));
+  for (const text of ["Don't make fun of me", "Para de me zoar", "Ya basta, causa"]) {
+    res = await worker.default.fetch(post(validBody({ persona: "sincero", messages: [{ role: "user", text }] })), makeEnv());
+    assert.equal((await res.json()).roast_es, null, text);
+  }
+});
+
+wtest("el tope de 32 KiB se mide en bytes y corta la lectura antes de consumir cuota", async () => {
+  const env = makeEnv();
+  // ~34 000 bytes UTF-8 pero ~17 000 unidades UTF-16: antes pasaba el control por raw.length.
+  const raw = JSON.stringify({ ...validBody(), pad: "ñ".repeat(17_000) });
+  assert.ok(raw.length < 32_768 && new TextEncoder().encode(raw).byteLength > 32_768);
+  let res = await worker.default.fetch(post(null, { raw }), env);
+  assert.equal(res.status, 400);
+  assert.deepEqual(await res.json(), { code: "too_long" });
+
+  // Sin Content-Length (streaming): se deja de leer al superar el tope.
+  let pulled = 0;
+  const chunk = new TextEncoder().encode("x".repeat(8192));
+  const stream = new ReadableStream({
+    pull(controller) {
+      pulled += 1;
+      if (pulled > 100) controller.close();
+      else controller.enqueue(chunk);
+    },
+  });
+  const request = new Request("https://lorito-ai.test/chat", {
+    method: "POST", headers: { Origin: ORIGIN, "Content-Type": "application/json" }, body: stream, duplex: "half",
+  });
+  assert.equal(request.headers.get("Content-Length"), null);
+  res = await worker.default.fetch(request, env);
+  assert.equal(res.status, 400);
+  assert.ok(pulled <= 6, `leyó ${pulled} fragmentos de 8 KiB`);
+
+  // Content-Length declarado por encima del tope: rechazo sin leer.
+  assert.equal(await worker.readBodyLimited(new Request("https://x.test", { method: "POST", body: "{}", headers: { "Content-Length": "999999" } }), 32_768), null);
+  // UTF-8 inválido.
+  assert.equal(await worker.readBodyLimited(new Request("https://x.test", { method: "POST", body: new Uint8Array([0x7b, 0xff, 0x7d]) }), 32_768), null);
+  assert.equal(env.QUOTA.instances.size, 0, "ningún rechazo consumió cuota");
+  assert.equal(upstream.length, 0);
+
+  // Justo en el límite en bytes sigue siendo válido.
+  const fits = JSON.stringify({ ...validBody(), pad: "" });
+  const padded = JSON.stringify({ ...validBody(), pad: "ñ".repeat(Math.floor((32_768 - new TextEncoder().encode(fits).byteLength) / 2)) });
+  assert.ok(new TextEncoder().encode(padded).byteLength <= 32_768);
+  assert.equal((await worker.default.fetch(post(null, { raw: padded }), env)).status, 200);
+});
+
 wtest("rutas y métodos desconocidos", async () => {
   const env = makeEnv();
   assert.equal((await worker.default.fetch(new Request("https://x.test/nope"), env)).status, 404);

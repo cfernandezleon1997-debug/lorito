@@ -32,7 +32,11 @@ test("el prompt sincero contiene todas las prohibiciones y la supresión por mal
     assert.ok(sincero.includes(banned), banned);
   }
   assert.match(sincero, /SOLO del intento/);
-  assert.match(sincero, /tristeza, frustración real, autolesión o pide parar/);
+  assert.match(sincero, /tristeza, frustración real, autolesión/);
+  assert.match(sincero, /no te burles de mí/);
+  assert.match(sincero, /pide parar/);
+  assert.match(sincero, /nunca de la persona/);
+  assert.match(sincero, /eres un desastre/);
   assert.match(sincero, /"roast_es" = null/);
   assert.match(sincero, /"smug" o "shock"/);
   assert.match(sincero, /carajo/);

@@ -138,47 +138,71 @@ export function parseJsonLoose(text) {
   }
 }
 
-const cleanText = (v, max) => (typeof v === "string" ? v.trim().replace(/[ \t]+/g, " ").slice(0, max) : null);
+const cleanText = (v, max) => v.trim().replace(/[ \t]+/g, " ").slice(0, max);
+const isText = v => typeof v === "string" && v.trim().length > 0;
+const isPlainObject = v => Boolean(v) && typeof v === "object" && !Array.isArray(v);
+
+/**
+ * Comprueba la forma completa de un ChatReply sin normalizarlo: los cinco campos presentes,
+ * con sus tipos, correcciones completas y mood dentro del enum.
+ * @param {any} raw
+ * @returns {boolean}
+ */
+export function isChatReplyShape(raw) {
+  if (!isPlainObject(raw)) return false;
+  if (!isText(raw.reply) || !isText(raw.reply_es)) return false;
+  if (!Array.isArray(raw.corrections)) return false;
+  for (const c of raw.corrections) {
+    if (!isPlainObject(c) || !isText(c.wrong) || !isText(c.right) || typeof c.explanation_es !== "string") return false;
+  }
+  if (!Object.hasOwn(raw, "roast_es") || (raw.roast_es !== null && typeof raw.roast_es !== "string")) return false;
+  return MOODS.includes(raw.mood);
+}
+
+/**
+ * Indica si hay que suprimir el roast: malestar, petición de parar o queja por la burla en
+ * cualquier mensaje del usuario dentro de la ventana enviada (no solo el último).
+ * @param {string[]} userTexts
+ * @returns {boolean}
+ */
+export function shouldSuppressRoast(userTexts) {
+  return userTexts.some(text => detectDistress(text));
+}
 
 /**
  * Valida y normaliza un ChatReply (de Gemini o del proxy) aplicando la política de contenido.
- * Falla con reason "invalid" si faltan campos y "blocked" si el material de práctica incumple la política.
+ * Falla con reason "invalid" si la forma no es la del contrato y "blocked" si el material de
+ * práctica incumple la política. Solo una respuesta ok debe actualizar historial o cuota.
  * @param {any} raw
- * @param {{ persona: "amable"|"sincero", lastUserText?: string }} context
+ * @param {{ persona: "amable"|"sincero", userTexts?: string[] }} context
+ *   userTexts: textos de los mensajes user enviados, del más antiguo al más reciente.
  * @returns {{ ok: true, reply: ChatReply } | { ok: false, reason: "invalid"|"blocked" }}
  */
-export function sanitizeReply(raw, { persona, lastUserText = "" }) {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return { ok: false, reason: "invalid" };
+export function sanitizeReply(raw, { persona, userTexts = [] }) {
+  if (!isChatReplyShape(raw)) return { ok: false, reason: "invalid" };
   const reply = cleanText(raw.reply, MAX_REPLY_CHARS);
   const replyEs = cleanText(raw.reply_es, MAX_REPLY_CHARS);
-  if (!reply || replyEs === null) return { ok: false, reason: "invalid" };
-
-  const corrections = (Array.isArray(raw.corrections) ? raw.corrections : [])
-    .map(c => ({
-      wrong: cleanText(c?.wrong, 200),
-      right: cleanText(c?.right, 200),
-      explanation_es: cleanText(c?.explanation_es, 300),
-    }))
-    .filter(c => c.wrong && c.right && c.explanation_es !== null)
-    .slice(0, 2);
+  const corrections = raw.corrections.slice(0, 2).map(c => ({
+    wrong: cleanText(c.wrong, 200),
+    right: cleanText(c.right, 200),
+    explanation_es: cleanText(c.explanation_es, 300),
+  }));
 
   // El material de práctica nunca puede contener términos de la lista dura.
   const practice = [reply, replyEs, ...corrections.flatMap(c => [c.wrong, c.right, c.explanation_es])];
   if (practice.some(hasHardBannedTerm)) return { ok: false, reason: "blocked" };
 
-  const distress = detectDistress(lastUserText);
   const hasErrors = corrections.length > 0;
-  let roast = persona === "sincero" && !distress ? filterRoast(raw.roast_es) : null;
-  let mood = MOODS.includes(raw.mood) ? raw.mood : null;
-
-  if (persona !== "sincero" || distress) {
+  const suppressed = persona !== "sincero" || shouldSuppressRoast(userTexts);
+  const roast = suppressed ? null : filterRoast(raw.roast_es);
+  let mood = raw.mood;
+  if (suppressed) {
     // Ánimo amable: el modelo puede elegir happy o sad; cualquier otro se recalcula.
-    if (mood !== "happy" && mood !== "sad") mood = hasErrors && !distress ? "sad" : "happy";
+    if (mood !== "happy" && mood !== "sad") mood = hasErrors ? "sad" : "happy";
   } else if (roast) {
-    mood = mood === "smug" || mood === "shock" ? mood : "smug";
-  } else {
-    mood ??= hasErrors ? "smug" : "happy";
-    if (mood === "shock" && !hasErrors) mood = "happy";
+    if (mood !== "smug" && mood !== "shock") mood = "smug";
+  } else if (mood === "shock" && !hasErrors) {
+    mood = "happy";
   }
   return { ok: true, reply: { reply, reply_es: replyEs, corrections, roast_es: roast, mood } };
 }

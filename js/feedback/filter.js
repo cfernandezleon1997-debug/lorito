@@ -62,9 +62,24 @@ export const ROAST_DENYLIST = Object.freeze([
   "desnud[oa]", "calato", "calata",
 ]);
 
+/**
+ * Ataques a la persona: el roast juzga el intento, nunca a quien aprende. Se prohíbe hablarle en
+ * segunda persona con «eres/sos/you are/você é» y los juicios sobre su capacidad o su valor.
+ * @type {readonly string[]}
+ */
+export const PERSONAL_ATTACK_DENYLIST = Object.freeze([
+  "eres", "sos", "tu eres", "you are", "you'?re", "voce e", "vc e",
+  "desastre", "das pena", "das verguenza", "verguenza ajena", "que verguenza", "pena ajena",
+  "tont[oa]s?", "tontit[oa]", "burr[oa]s?", "brut[oa]s?", "bestia", "mens[oa]s?", "lerd[oa]s?",
+  "lorna", "torpe", "ignorante", "zonz[oa]s?", "bob[oa]s?", "babos[oa]", "pavo", "cabeza hueca",
+  "no sirves", "no sabes nada", "nunca vas a (aprender|poder|hablar)", "no tienes (remedio|talento|futuro|idea)",
+  "caso perdido", "sin remedio", "naciste para", "rindete", "mejor (dejalo|abandona|ni lo intentes)",
+  "loser", "stupid", "dumb", "idiot", "hopeless", "useless", "burro", "lixo",
+]);
+
 const compile = list => new RegExp(`(^|[^a-z0-9ñ])(?:${list.join("|")})(?=$|[^a-z0-9ñ])`, "u");
 const HARD_RE = compile(HARD_DENYLIST);
-const ROAST_RE = compile([...HARD_DENYLIST, ...ROAST_DENYLIST]);
+const ROAST_RE = compile([...HARD_DENYLIST, ...ROAST_DENYLIST, ...PERSONAL_ATTACK_DENYLIST]);
 
 /**
  * Normaliza un texto para buscar términos: minúsculas, sin tildes (conserva la ñ),
@@ -131,18 +146,29 @@ const DISTRESS_PATTERNS = [
   "para(?:[ ,.!]+ya| de)", "ya para", "basta", "detente", "deja de", "no me (insultes|trates|hables asi)",
   "sin roast", "no mas roast", "no mas burlas", "me duele", "me ofende", "me hiere",
   "quiero parar", "quiero que pares", "modo amable",
+  "no te burles", "deja de burlarte", "no (me )?(gusta|gusto) (que te burles|que me hables asi|eso|esto)",
+  "no me (causa|da) gracia", "no es gracioso", "no da risa", "me haces sentir", "me lastima", "me hace dano",
+  "me siento (sol[oa]|triste|tont[oa]|humillad[oa]|fatal|peor)", "humillad[oa]", "estoy (mal|triste|cansad[oa] de esto)",
+  "ya no quiero", "para ya", "para (porfa|por favor)", "ya basta", "no sigas", "callate",
   // English
   "\\bsad\\b", "depressed", "anxious", "i feel (bad|awful|terrible|stupid|useless)", "i give up",
   "kill myself", "hurt myself", "want to die", "^ *stop\\b", "stop (it|please|joking|roasting|the jokes|that)", "please stop", "that's enough", "^ *enough\\b",
   "crying", "frustrated", "you hurt", "that hurts",
+  "don'?t (mock|make fun|laugh at|roast|insult)", "do not (mock|make fun|laugh at|roast|insult)",
+  "stop (mocking|making fun|laughing|insulting)", "not funny", "i'?m (sad|upset|hurt|depressed|not ok)",
+  "i am (sad|upset|hurt|depressed|not ok)", "i feel (sad|hurt|humiliated|dumb)", "leave me alone",
+  "shut up", "i hate this", "i want to quit",
   // Português
   "tristeza", "deprimid", "nao aguento", "chega", "\\bpare\\b", "para com isso", "quero parar",
-  "me sinto mal", "chorando", "quero morrer", "me matar",
+  "me sinto (mal|triste|burr[oa]|humilhad[oa]|um lixo)", "chorando", "quero morrer", "me matar",
+  "nao (me )?(zoe|zoa|zoar)", "para de (zoar|rir|tirar sarro|me zoar)", "nao ri(a)? de mim",
+  "nao (tem|e) graca", "estou (mal|triste|chatead[oa]|magoad[oa])", "nao quero mais", "cala a boca",
+  "me magoa", "magoad[oa]",
 ];
 const DISTRESS_RE = new RegExp(DISTRESS_PATTERNS.join("|"), "u");
 
 /**
- * Detecta señales de malestar o petición de parar en el último mensaje del usuario.
+ * Detecta señales de malestar, quejas por la burla o petición de parar (es/en/pt) en un mensaje.
  * Prefiere los falsos positivos: ante la duda Pico deja el roast y responde con amabilidad.
  * @param {string} text
  * @returns {boolean}

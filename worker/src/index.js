@@ -51,6 +51,47 @@ export async function sha256Hex(text) {
   return [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * Lee el cuerpo como UTF-8 contando BYTES y corta la lectura en cuanto supera maxBytes.
+ * Devuelve null si el cuerpo falta, excede el tope o no es UTF-8 válido.
+ * @param {Request} request
+ * @param {number} maxBytes
+ * @returns {Promise<string|null>}
+ */
+export async function readBodyLimited(request, maxBytes) {
+  const declared = Number(request.headers.get("Content-Length"));
+  if (Number.isFinite(declared) && declared > maxBytes) return null;
+  if (!request.body) return null;
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        await reader.cancel().catch(() => {});
+        return null;
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return null;
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    return null;
+  }
+}
+
 const validText = (t, max) => typeof t === "string" && t.trim().length > 0 && t.length <= max;
 
 /**
@@ -133,8 +174,8 @@ export async function handleRequest(request, env) {
   if (request.method !== "POST") return json(405, { code: "method" }, origin);
 
   // v1 solo define un 400: cualquier cuerpo inválido se informa como too_long.
-  const raw = await request.text().catch(() => "");
-  if (!raw || raw.length > MAX_BODY_BYTES) return json(400, { code: "too_long" }, origin);
+  const raw = await readBodyLimited(request, MAX_BODY_BYTES);
+  if (!raw) return json(400, { code: "too_long" }, origin);
   let parsed;
   try { parsed = JSON.parse(raw); } catch { return json(400, { code: "too_long" }, origin); }
   const body = validateChatBody(parsed);
@@ -175,7 +216,10 @@ export async function handleRequest(request, env) {
   }
   const extracted = extractGeminiText(data);
   if (extracted.blocked) return json(502, { code: "blocked" }, origin);
-  const result = sanitizeReply(parseJsonLoose(extracted.text), { persona: body.persona, lastUserText: body.messages.at(-1).text });
+  const result = sanitizeReply(parseJsonLoose(extracted.text), {
+    persona: body.persona,
+    userTexts: body.messages.filter(m => m.role === "user").map(m => m.text),
+  });
   if (!result.ok) return json(502, { code: result.reason === "blocked" ? "blocked" : "upstream" }, origin);
   return json(200, result.reply, origin);
 }
